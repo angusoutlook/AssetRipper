@@ -13,3 +13,20 @@ bin
 launchSettings.json
 .DS_Store
 TestResults/
+
+github.md
+
+/Sephiria Demo
+
+/exports/**
+
+/builds/**
+
+# Unity fixture generated artifacts. Keep fixture source (Assets, Packages, ProjectSettings), ignore rebuilt outputs and caches.
+docs/plan/fixtures/**/Builds/
+docs/plan/fixtures/**/exports/
+docs/plan/fixtures/**/Library/
+docs/plan/fixtures/**/Logs/
+docs/plan/fixtures/**/Temp/
+docs/plan/fixtures/**/UserSettings/
+docs/plan/fixtures/**/*.log
