@@ -1,5 +1,6 @@
 ﻿using AssetRipper.Assets;
 using AssetRipper.Assets.Bundles;
+using AssetRipper.Export.UnityProjects.Deduplication;
 using AssetRipper.Import.Configuration;
 using AssetRipper.Import.Logging;
 
@@ -14,6 +15,7 @@ public sealed partial class ProjectExporter
 	public event Action? EventExportFinished;
 
 	private readonly ObjectHandlerStack<IAssetExporter> assetExporterStack = new();
+	private readonly AssetDeduplicationRegistry? deduplicationRegistry;
 
 	/// <summary>Adds an exporter to the stack of exporters for this asset type.</summary>
 	/// <typeparam name="T">The c sharp type of this asset type. Any inherited types also get this exporter.</typeparam>
@@ -111,6 +113,10 @@ public sealed partial class ProjectExporter
 			if (!queued.Contains(asset))
 			{
 				IExportCollection collection = CreateCollection(asset);
+				if (deduplicationRegistry is not null)
+				{
+					deduplicationRegistry.TryRegister(asset, collection, out collection);
+				}
 				foreach (IUnityObjectBase element in collection.Assets)
 				{
 					queued.Add(element);
@@ -119,6 +125,7 @@ public sealed partial class ProjectExporter
 			}
 		}
 
+		deduplicationRegistry?.LogSummary();
 		return collections;
 	}
 }

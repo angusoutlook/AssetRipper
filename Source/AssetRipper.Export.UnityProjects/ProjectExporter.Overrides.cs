@@ -60,6 +60,8 @@ partial class ProjectExporter
 {
 	public ProjectExporter(FullConfiguration settings, IAssemblyManager assemblyManager)
 	{
+		deduplicationRegistry = settings.ProcessingSettings.EnableAssetDeduplication ? new(settings) : null;
+
 		OverrideExporter<IUnityObjectBase>(new DefaultYamlExporter(), true);
 
 		ManagerAssetExporter managerExporter = new();
@@ -143,6 +145,7 @@ partial class ProjectExporter
 		OverrideExporter<IShader>(settings.ExportSettings.ShaderExportMode switch
 		{
 			ShaderExportMode.Yaml => new YamlShaderExporter(),
+			ShaderExportMode.Decompile => new DecompiledShaderTextExporter(),
 			_ => new DummyShaderTextExporter(),
 		});
 		OverrideExporter<IShader>(new SimpleShaderExporter());
