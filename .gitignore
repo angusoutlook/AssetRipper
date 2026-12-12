@@ -22,6 +22,8 @@ github.md
 
 /builds/**
 
+tmp
+
 # Unity fixture generated artifacts. Keep fixture source (Assets, Packages, ProjectSettings), ignore rebuilt outputs and caches.
 docs/plan/fixtures/**/Builds/
 docs/plan/fixtures/**/exports/

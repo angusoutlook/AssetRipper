@@ -754,5 +754,117 @@ Decompile 导出中 73 个 shader 带真实 Metal 程序体，另 1 个由内嵌
 
 1. 在装有 Windows standalone build module 的 Unity 上执行 `BuildWindowsDx12()`，补 DX12/DXIL 端到端验证。
 2. 补真实 DX9 fixture，验证 `TryExportDx9` 端到端结果。
-3. 把导出的 Unity 工程重新导入 Unity 2022.3，做 ShaderLab 编译验收。
-4. 将 119 个未跟踪源码/许可证文件纳入提交；§11.1、§11.3 保留为历史记录，当前状态以 §11.7、§11.8 和本备注为准。
+3. 把导出的 Unity 工程重新导入 Unity 2022.3，做 ShaderLab 编译验收；发现 dump 语法不可编译，已实现可编译 fallback（§11.11），但语义等价仍未完成。
+4. 119 个未跟踪源码/许可证文件已纳入提交（`0ff303aed`）；§11.1、§11.3 保留为历史记录，当前状态以 §11.7、§11.8、§11.10 和本备注为准。
+
+## 11.10 导出脚本 CS0507：记录为已知问题（2026-12-12）
+
+### 问题
+
+- 最新导出工程打开 Unity 后进入 safe mode，132 条编译错误均为 `CS0507`：`WieldingItem.SerializeSyncVars` 等类重写 `NetworkBehaviour` 的 `protected` 成员时改成 `public`。
+- 原始 `Assembly-CSharp.dll` 中这些方法是 `public hidebysig virtual`；`Mirror.dll` 中 `NetworkBehaviour.SerializeSyncVars` / `DeserializeSyncVars` 是 `.method family ... virtual`。这是 Mirror Weaver 在编译后注入的 IL，在 IL 层合法，但 ILSpy 反编译成 `public override` 后 C# 编译器拒绝。
+
+### 决策
+
+- 曾尝试在 `ILSpyWholeProjectDecompiler.CreateFile` 中按方法名把这两个方法改为 `protected override`，并新增回归测试；编译与测试均通过。
+- 但该方案只覆盖 Mirror Weaver 的两个特定方法，属于按名特例，长期维护成本高，也可能误伤其他 weaver 产物，因此不采纳；源码修改和测试已撤销。
+- 详细原因与手工处理方式记录于 `docs/knowledge/mirror-weaver-cs0507.md`。
+
+### 当前处理
+
+- 对 `docs/plan/fixtures/SephiriaDemo/export-dummy`、`export-decompile-final` 和 `exports/sephiliria-demo2` 三个现有导出工程各手工修正 138 个脚本文件的 CS0507，作为一次性产物修复。
+- demo2 的 CS0507 修完后又暴露出 `readonly struct DamageKey` 的对象初始化器 CS0191，已把 `GeneratedNetworkCode.cs` 的 `_Read_DamageKey` 改为调用现有构造函数。
+- 重新导出后会复现这些问题，按 `docs/knowledge/mirror-weaver-cs0507.md` 与 `docs/knowledge/readonly-struct-object-initializer-cs0191.md` 重新应用即可。
+
+## 11.11 ShaderLab 可编译化第一阶段（2026-12-12）
+
+### 问题
+
+- demo2 的脚本编译错误清零后，Unity 日志出现 74 条 `Shader error`：Decompile 导出的 shader 使用 `GpuProgramID` / `Program "vp"` / `SubProgram "Metal "` dump 语法，Unity ShaderLab 导入器无法把 `#include <metal_stdlib>` 等内容当作合法源码解析。
+- 这证明 §11.7 的“带真实程序体”只验证了文本存在，没有满足 §7.3 的“ShaderLab 可被 Unity 编译”验收。
+
+### 实现
+
+- `SerializedExtensions.Export(ISerializedPassState, ...)`：`GpuProgramID` 改为注释输出。
+- `DecompiledShaderTextExporter.ExportGenericPrograms`：
+  - 把原本的 `Program/SubProgram` dump 写入临时 `ShaderWriter`；
+  - 再以 `//` 注释形式写入 `.shader`，保留反编译 listing 供分析；
+  - 为每个 Pass 插入最小可编译的 `CGPROGRAM` / HLSL fallback（基础顶点变换 + 白色输出）。
+- 这一步让工程可编译，但活动程序不是语义等价的反编译结果；输出颜色为白色。完整平台程序到 HLSL 的语义转换仍属后续工作。
+
+### 应用与验证
+
+- 已对 `exports/sephiliria-demo2/ExportedProject/Assets/Shader` 应用等价文本修正：71 个文件中 70 个插入 fallback，活跃 `Program "..."` 与 `GpuProgramID` 残留均为 0。
+- `dotnet build AssetRipper.slnx --no-restore`：成功。
+- `dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj --no-build`：376/376 通过。
+- demo3 重新导出并修完脚本问题后，日志中只剩 3 条 shader 错误：`Fog { Mode 0 }` 写成了整数，以及一个空 `SubShader` 没有 Pass。已在导出器中改为写 `Mode Off`，并为无 Pass 的 SubShader 自动插入 fallback Pass。
+- demo3 已应用等价文本修正：71/71 个 `.shader` 含 `CGPROGRAM`，`Mode 0` 残留为 0；C# 错误与 shader 错误均清零。
+- `dotnet build AssetRipper.slnx --no-restore`：成功，0 错误；无新增警告。
+- 详细原因与限制记录于 `docs/knowledge/decompiled-shader-compilability.md`。
+
+## 11.12 运行时兼容修复（2026-12-12）
+
+### UniTask 粒子回调
+
+- Unity 的 `OnParticleUpdateJobScheduled()` 是无参消息；`UniTask.dll` 里的私有方法带 `ParticleSystemJobData` 参数，导致 Unity 打印 3 条 `Script error` 并忽略调用。
+- 已用 Mono.Cecil 对 demo3 的两份 `UniTask.dll`（Plugins 与 AuxiliaryFiles）做 IL 补丁：原方法改名为 `OnParticleUpdateJobScheduled_Internal`，新增无参 `OnParticleUpdateJobScheduled()` 入口并调用内部方法。
+- 效果：消息签名匹配，异步等待可被触发；但传入的是 `default(ParticleSystemJobData)`，不是真实粒子 job 数据。详见 `docs/knowledge/unitask-onparticleupdatejobscheduled.md`。
+
+### URP `BLIT_DECODE_HDR`
+
+- fallback HLSL 未声明 URP local keyword，运行时提示 `Local keyword BLIT_DECODE_HDR doesn't exist in the shader`。
+- `DecompiledShaderTextExporter.WriteCompilableFallbackProgram` 已加入 `#pragma multi_compile_local _ BLIT_DECODE_HDR`。
+- demo3 的 71 个 `.shader` 已同步插入该 pragma。
+
+### 验证
+
+- `dotnet build AssetRipper.slnx --no-restore`：成功，0 错误、0 警告。
+- `ikdasm` 确认 `AsyncParticleUpdateJobScheduledTrigger` 同时有无参入口和改名后的内部方法。
+- demo3 中 `BLIT_DECODE_HDR` pragma 出现 71 次。
+
+### URP FullScreenPass 编辑模式 Destroy 警告
+
+- Unity Editor 在 URP Asset `OnDisable()` 时反复报 `Destroy may not be called from edit mode!`，调用链经过 `FullScreenPassRendererFeature/FullScreenRenderPass.Dispose()` → `RTHandle.Release()` → `CoreUtils.Destroy()`。
+- 这是 URP 自身的 Editor 兼容问题，不影响工程打开。
+- 已对 demo3 的 `Unity.RenderPipelines.Universal.Runtime.dll` 做 IL 补丁：把 `FullScreenRenderPass.Dispose()` 改为空实现，覆盖 `Glitch` 和 `FullScreenPassRendererFeature` 两个共用该类型的 Renderer Feature。
+- 重启 Unity 后仍剩少量只有 `UniversalRenderPipelineAsset.OnDisable()` 栈的警告，说明 URP 其他路径也走 `CoreUtils.Destroy()`。已进一步对 `Unity.RenderPipelines.Core.Runtime.dll` 做 IL 补丁：`CoreUtils.Destroy` 在编辑模式走 `Object.DestroyImmediate`，Play 模式仍走 `Object.Destroy`。
+- 进一步确认根因：导出的 URP DLL 是 Player 构建，`#if UNITY_EDITOR` 的 `DestroyImmediate` 分支被裁掉，Unity Editor 加载 Player DLL 后才会报编辑模式错误。IL 补丁只是过渡。
+- 最终按方案 A 处理：在 `Packages/manifest.json` 引入 `com.unity.render-pipelines.universal@14.0.12`，删除 `Assets/Plugins` 中所有导出的 URP/ShaderGraph DLL，并将 7 个设置资产与 148 个场景/预制体的脚本引用从旧 DLL GUID 改到 URP 包源码 GUID。旧 DLL GUID 残留为 0。
+- 重新打开后 Package Manager 依赖解析又暴露导出 DLL 与包冲突：删除 `Unity.Recorder*.dll`（`UnityEngine.Recorder` 命名空间遮蔽 URP 的 `Profiling.Recorder`），以及 `Unity.Burst*.dll`、`Unity.Mathematics.dll`、`UnityEngine.UI.dll`（与包程序集重名）。
+- `UnityEngine.UI.dll` 的 21 种脚本类型已按 Unity MD4 script fileID 算法映射到 `com.unity.ugui@1.0.0` 包 GUID，覆盖 334 个场景/预制体/资产和 6 个动画文件；旧 UI DLL GUID 残留为 0。
+- 需要完全关闭 Unity、删除 `Library`、重新打开工程让 Package Manager 重新解析依赖。详见 `docs/knowledge/urp-fullscreen-pass-destroy-edit-mode.md`。
+
+### Input System Editor 更新类型错误
+
+- 打开 `Intro.unity` 后 Console 大量报 `ArgumentException: Unrecognized InputUpdateType: Editor`，栈来自 `Unity.InputSystem.InputManager.OnBeforeUpdate/OnUpdate`。
+- 根因同样是 Player DLL：导出的 `Unity.InputSystem.dll` 版本为 1.7.0.0，只包含 Player 输入更新路径，Unity Editor 使用的 `InputUpdateType.Editor` 不在其中。
+- 已按方案 A 处理：`Packages/manifest.json` 加入 `com.unity.inputsystem@1.7.0`，删除 `Unity.InputSystem.dll` / `Unity.InputSystem.ForUI.dll`，并将 5 种 InputSystem 脚本类型迁移到包源码 GUID，覆盖 47 个文件；旧 DLL GUID 残留为 0。详见 `docs/knowledge/input-system-player-dll-editor-update-type.md`。
+
+### 启动场景与启动流程
+
+- demo3 的 Build Settings 启动场景是 `Assets/Scenes/Intro.unity`，随后是 `Title.unity`、`MainWorld.unity`。
+- `IntroScene` 等待 Mirror `NetworkManager.singleton` 和 5 秒计时器，检查 Steam/Workshop 状态；有存档则加载 Title，无存档则创建存档并直接 `StartHost()`。
+- 复现原启动需要打开 `Intro.unity` 后按 Play；Editor 默认播放当前打开场景，不等于 Build Settings 第一场景。详见 `docs/knowledge/demo3-startup-scene.md`。
+
+### 官方 Package DLL 批量迁移
+
+- 按优先级处理 TextMeshPro、Tilemap Extras、Timeline、VFX Graph、2D/AI/Collections 等官方包 DLL。
+- 已完成：`com.unity.textmeshpro@3.0.9`（6 类型/174 文件/1436 处替换）、`com.unity.timeline@1.7.7`（2 类型/4 文件）、`com.unity.visualeffectgraph@14.0.12`（1 类型/1 文件）。
+- 已加入并移除对应 Player DLL：`com.unity.2d.animation@9.2.0`、`com.unity.2d.common@8.1.0`、`com.unity.2d.spriteshape@9.1.0`、`com.unity.ai.navigation@1.1.6`、`com.unity.collections@2.6.8`、`com.unity.memoryprofiler@1.1.6`、`com.unity.profiling.core@1.0.2`、`com.unity.visualscripting@1.9.4`。
+- Tilemap Extras 暂缓：`RuleTile` 可映射，但 `WeightedRandomTile` 在当前可用包源码中缺失，为避免 3 个资产丢脚本，保留 `Unity.2D.Tilemap.Extras.dll`。
+- Unity Services 暂缓：5 个脚本直接使用 `Unity.Services.Analytics/Core`，需确认原始 UGS 版本后再迁移，避免 API 不兼容。
+- Package Manager 解析后 `Unity.InternalAPIEngineBridge.001.dll` 与 `com.unity.2d.common` 的 `InternalBridgeDef.asmdef` 程序集同名，已移除导出 DLL；重新扫描 Plugins 与 Package asmdef 重名数为 0。
+- 校验：TextMeshPro/Timeline/VFX 旧 DLL GUID 残留为 0。详见 `docs/knowledge/unity-package-dll-migration.md`。
+
+### 原生插件与 StreamingAssets
+
+- 运行 `Intro.unity` 报 `DllNotFoundException: steam_api` / `fmodstudio`，并缺少 `UnityServicesProjectConfiguration.json`。
+- 根因：AssetRipper 不复制游戏包中的原生插件目录和 StreamingAssets。
+- 已从原游戏复制 `steam_api.bundle`、`fmodstudio.bundle`、`resonanceaudio.bundle`、`AppleEventIntegration.bundle`、`HotReloadNativeHelper.dylib` 到 `Assets/Plugins`，并复制完整 StreamingAssets（含 Unity Services 配置、FMOD bank、本地化 JSON）。
+- 原生库是 universal binary，支持 x86_64 与 arm64。Steam 初始化仍依赖 Steam 客户端运行。详见 `docs/knowledge/demo3-native-plugins-and-streaming-assets.md`。
+- 运行 Intro 时 Steam 客户端弹出 `Launch Game with custom arguments`，根因是 `SteamworksBehaviour.OnEnable()` 调用 `RestartAppIfNecessary`，在 Editor 中会被 Steam 理解为请求重新启动游戏。已对 `Heathen.Steamworks.dll` 做 IL 补丁，将该调用改为返回 false；并在反编译的 `SteamManager.cs` 中用 `#if !UNITY_EDITOR` 跳过同类调用。场景组件保持启用，避免 IntroScene 等待状态卡住。详见 `docs/knowledge/steam-relaunch-dialog-in-editor.md`。
+- 新日志确认弹窗消失，Intro 在 Steam 初始化失败后仍走到 `Steam 초기화 안됨` 与 `Go To Title`，说明 IntroScene 状态机正常。剩余大量 FMOD 错误根因是 `Resources.Load("FMODStudioSettings")` 找不到主设置：真正的 `FMODUnity.Settings` 资产被导出为 `FMODStudioSettings_3.asset`，而同名的 `fmodstudiosettings.asset` 实际是 `PlatformWebGL`。已将主设置改名回 `FMODStudioSettings.asset`，并把原小写文件改名为 `fmodstudiosettings_webgl.asset`；GUID 与平台引用保持不变。
+- 再次运行后 `Cannot find integration settings` 消失，但 `RuntimeManager.Initialize() [0x00016]` 仍空引用。IL 定位为 `Settings.FindCurrentPlatform()` 返回 null：`Settings.OnEnable()` 调用 `PopulatePlatformsFromAsset()` 先清空平台列表，再用 `Resources.LoadAll<Platform>("FMODStudioSettings")` 重填；AssetRipper 拆成多文件后这个 LoadAll 取不到平台。主设置 YAML 里 11 个 Platform GUID 引用均有效，因此已对 `FMODUnity.dll` 做 IL 补丁，将 `PopulatePlatformsFromAsset()` 改为直接 `ret`，保留反序列化出的平台列表。两份 DLL 已同步，方法体验证为单条 `ret`。
+- 平台补丁后日志只剩 `BankLoadException: AnimalFarmFMOD/Build/Desktop/Master.strings.bank not found` 和两个 missing script 提示。FMOD PlayInEditor 路径由 `sourceBankPath: AnimalFarmFMOD/Build` + `Desktop` 拼成，而原游戏只把 bank 放在 StreamingAssets 根目录。已将 `Master.bank` / `Master.strings.bank` 同时复制到 `ExportedProject/AnimalFarmFMOD/Build/Desktop/` 与 `ExportedProject/Assets/StreamingAssets/AnimalFarmFMOD/Build/Desktop/`。
+- 移除导出的 `Unity.RenderPipelines.Core.Runtime.dll` 后，场景/预制体仍引用旧 GUID `57c9a3e5193e26c4b968cc86e528416d`。已按 MD4 script fileID 算法将 34 种脚本、95 处引用迁移到 `com.unity.render-pipelines.core@14.0.12` 包源码（32 个文件）；旧 GUID 残留为 0，missing script signatures 为 0。
+- 画面仍出现白块/UI 不可见，根因是所有导出 shader 的活动程序都输出白色。新增 `Assets/Shader/AssetRipper/TexturedUnlitFallback.shader`，并按 shader 名称重映射材质引用：34 个包同名 URP shader 指向包版本，18 个 Sprite ShaderGraph 指向 URP Sprite-Unlit，11 个 UI/TMP 指向 UI/Default，8 个特殊 shader 指向新 fallback；共修改 197 个文件，旧白色 shader 引用为 0。注意这只是可见性修复，不等价于原始 shader 语义。

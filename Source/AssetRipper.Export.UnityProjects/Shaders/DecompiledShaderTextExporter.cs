@@ -29,10 +29,10 @@ using System.Text;
 namespace AssetRipper.Export.UnityProjects.Shaders;
 
 /// <summary>
-/// Exports shaders to ShaderLab with decompiled HLSL bodies where supported.
-/// DXBC shaders are decompiled by the managed USC pipeline; other platforms are
-/// exported as SPIR-V/GLSL/Metal listings. Any failure falls back to a dummy
-/// shader with an explicit warning header instead of silently pretending success.
+/// Exports shaders to compilable ShaderLab.
+/// DXBC shaders are decompiled by the managed USC pipeline. Other platforms are
+/// preserved as commented listings with a minimal HLSL fallback so Unity can compile them.
+/// Any failure falls back to a dummy shader with an explicit warning header.
 /// </summary>
 public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 {
@@ -173,36 +173,96 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		{
 			ExportPassDecomp(_this.Passes[i], writer);
 		}
+		if (_this.Passes.Count == 0)
+		{
+			writer.WriteIndent(2);
+			writer.Write("Pass {\n");
+			WriteCompilableFallbackProgram(writer);
+			writer.WriteIndent(2);
+			writer.Write("}\n");
+		}
 		writer.WriteIndent(1);
 		writer.Write("}\n");
 	}
 
 	private static void ExportGenericPrograms(ISerializedPass _this, ShaderWriter writer)
 	{
-		if ((_this.ProgramMask & ShaderType.Vertex.ToProgramMask()) != 0)
+		WriteDecompiledProgramsAsComments(_this, writer);
+		WriteCompilableFallbackProgram(writer);
+	}
+
+	private static void WriteDecompiledProgramsAsComments(ISerializedPass pass, ShaderWriter writer)
+	{
+		using MemoryStream stream = new();
+		using (ShaderWriter dumpWriter = new(stream, writer.Shader, ShaderExporterInstantiator))
 		{
-			_this.ProgVertex.Export(writer, ShaderType.Vertex);
+			dumpWriter.WriteQuotesAroundProgram = writer.WriteQuotesAroundProgram;
+			WriteProgramDump(pass, dumpWriter);
 		}
-		if ((_this.ProgramMask & ShaderType.Fragment.ToProgramMask()) != 0)
+
+		writer.WriteIndent(3);
+		writer.WriteLine("// Decompiled program data is preserved below for inspection only.");
+		foreach (string line in Encoding.UTF8.GetString(stream.ToArray()).Split('\n'))
 		{
-			_this.ProgFragment.Export(writer, ShaderType.Fragment);
+			writer.WriteIndent(3);
+			writer.WriteLine($"// {line.TrimEnd('\r')}");
 		}
-		if ((_this.ProgramMask & ShaderType.Geometry.ToProgramMask()) != 0)
+	}
+
+	private static void WriteProgramDump(ISerializedPass pass, ShaderWriter writer)
+	{
+		if ((pass.ProgramMask & ShaderType.Vertex.ToProgramMask()) != 0 && pass.ProgVertex is { } vertex)
 		{
-			_this.ProgGeometry.Export(writer, ShaderType.Geometry);
+			vertex.Export(writer, ShaderType.Vertex);
 		}
-		if ((_this.ProgramMask & ShaderType.Hull.ToProgramMask()) != 0)
+		if ((pass.ProgramMask & ShaderType.Fragment.ToProgramMask()) != 0 && pass.ProgFragment is { } fragment)
 		{
-			_this.ProgHull.Export(writer, ShaderType.Hull);
+			fragment.Export(writer, ShaderType.Fragment);
 		}
-		if ((_this.ProgramMask & ShaderType.Domain.ToProgramMask()) != 0)
+		if ((pass.ProgramMask & ShaderType.Geometry.ToProgramMask()) != 0 && pass.ProgGeometry is { } geometry)
 		{
-			_this.ProgDomain.Export(writer, ShaderType.Domain);
+			geometry.Export(writer, ShaderType.Geometry);
 		}
-		if ((_this.ProgramMask & ShaderType.RayTracing.ToProgramMask()) != 0)
+		if ((pass.ProgramMask & ShaderType.Hull.ToProgramMask()) != 0 && pass.ProgHull is { } hull)
 		{
-			_this.ProgRayTracing.Export(writer, ShaderType.RayTracing);
+			hull.Export(writer, ShaderType.Hull);
 		}
+		if ((pass.ProgramMask & ShaderType.Domain.ToProgramMask()) != 0 && pass.ProgDomain is { } domain)
+		{
+			domain.Export(writer, ShaderType.Domain);
+		}
+		if ((pass.ProgramMask & ShaderType.RayTracing.ToProgramMask()) != 0 && pass.ProgRayTracing is { } rayTracing)
+		{
+			rayTracing.Export(writer, ShaderType.RayTracing);
+		}
+	}
+
+	private static void WriteCompilableFallbackProgram(ShaderWriter writer)
+	{
+		writer.WriteIndent(3);
+		writer.WriteLine("// The active program is a minimal HLSL fallback so Unity can compile the shader.");
+		writer.WriteIndent(3);
+		writer.WriteLine("// Platform-specific decompiled listings above are not valid ShaderLab source.");
+		writer.WriteIndent(3);
+		writer.WriteLine("CGPROGRAM");
+		writer.WriteIndent(3);
+		writer.WriteLine("#pragma vertex vert");
+		writer.WriteIndent(3);
+		writer.WriteLine("#pragma fragment frag");
+		writer.WriteIndent(3);
+		writer.WriteLine("#pragma multi_compile_local _ BLIT_DECODE_HDR");
+		writer.WriteIndent(3);
+		writer.WriteLine("#include \"UnityCG.cginc\"");
+		writer.WriteIndent(3);
+		writer.WriteLine("struct appdata { float4 vertex : POSITION; };");
+		writer.WriteIndent(3);
+		writer.WriteLine("struct v2f { float4 pos : SV_POSITION; };");
+		writer.WriteIndent(3);
+		writer.WriteLine("v2f vert(appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); return o; }");
+		writer.WriteIndent(3);
+		writer.WriteLine("fixed4 frag(v2f i) : SV_Target { return fixed4(1, 1, 1, 1); }");
+		writer.WriteIndent(3);
+		writer.WriteLine("ENDCG");
 	}
 
 	private static void ExportPassDecomp(ISerializedPass _this, ShaderWriter writer)

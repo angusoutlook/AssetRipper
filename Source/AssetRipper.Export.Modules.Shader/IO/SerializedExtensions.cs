@@ -453,7 +453,7 @@ public static class SerializedExtensions
 			if (!_this.FogModeValue.IsUnknown())
 			{
 				writer.WriteIndent(4);
-				writer.Write($"Mode {_this.FogMode}\n");
+				writer.Write($"Mode {_this.FogModeValue}\n");
 			}
 			if (!_this.FogColor.IsZero)
 			{
@@ -480,7 +480,7 @@ public static class SerializedExtensions
 			writer.Write($"Lighting {_this.LightingValue}\n");
 		}
 		writer.WriteIndent(3);
-		writer.Write($"GpuProgramID {_this.GpuProgramID}\n");
+		writer.Write($"// GpuProgramID {_this.GpuProgramID}\n");
 	}
 
 	public static void Export(this ISerializedStencilOp _this, TextWriter writer, StencilType type)
