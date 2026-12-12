@@ -11,7 +11,7 @@ internal class TypeSignatureNameTests
 
 	public TypeSignatureNameTests()
 	{
-		AssemblyReference corlib = KnownCorLibs.SystemPrivateCoreLib_v10_0_0_0;
+		AssemblyReference corlib = KnownCorLibs.SystemPrivateCoreLib_v11_0_0_0;
 		AssemblyDefinition assembly = new AssemblyDefinition("test", new Version(1, 0, 0, 0));
 		module = new ModuleDefinition("test", corlib);
 		assembly.Modules.Add(module);
