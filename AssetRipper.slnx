@@ -21,6 +21,9 @@
     <File Path="Source/Licenses/AssetStudio.md" />
     <File Path="Source/Licenses/Cpp2IL.md" />
     <File Path="Source/Licenses/Crunch.md" />
+    <File Path="Source/Licenses/DirectXShaderCompiler-LLVM.md" />
+    <File Path="Source/Licenses/DirectXShaderCompiler-MS.md" />
+    <File Path="Source/Licenses/DXDecompiler.md" />
     <File Path="Source/Licenses/Fmod5Sharp.md" />
     <File Path="Source/Licenses/ILSpy.md" />
     <File Path="Source/Licenses/Lz4.md" />
@@ -32,6 +35,7 @@
     <File Path="Source/Licenses/SharpZipLib.md" />
     <File Path="Source/Licenses/Smolv.md" />
     <File Path="Source/Licenses/SpirV.md" />
+    <File Path="Source/Licenses/UltraShaderConverter.md" />
     <File Path="Source/Licenses/uTinyRipper.md" />
     <File Path="Source/Licenses/uTinyRipperExporter.md" />
   </Folder>
@@ -64,6 +68,7 @@
   <Project Path="Source/AssetRipper.DocExtraction/AssetRipper.DocExtraction.csproj" />
   <Project Path="Source/AssetRipper.Export.Modules.Audio/AssetRipper.Export.Modules.Audio.csproj" />
   <Project Path="Source/AssetRipper.Export.Modules.Models/AssetRipper.Export.Modules.Models.csproj" />
+  <Project Path="Source/AssetRipper.Export.Modules.Shader/AssetRipper.Export.Modules.Shaders.csproj" />
   <Project Path="Source/AssetRipper.Export.Modules.Textures/AssetRipper.Export.Modules.Textures.csproj" />
   <Project Path="Source/AssetRipper.Export.PrimaryContent/AssetRipper.Export.PrimaryContent.csproj" />
   <Project Path="Source/AssetRipper.Export.UnityProjects/AssetRipper.Export.UnityProjects.csproj" />
@@ -100,5 +105,7 @@
   <Project Path="Source/AssetRipper.Web/AssetRipper.Web.csproj" />
   <Project Path="Source/AssetRipper.Yaml.Tests/AssetRipper.Yaml.Tests.csproj" />
   <Project Path="Source/AssetRipper.Yaml/AssetRipper.Yaml.csproj" />
+  <Project Path="Source/Smolv/Smolv.csproj" />
+  <Project Path="Source/SpirV/SpirV.csproj" />
   <Project Path="Source/UnityEngine/UnityEngine.csproj" />
 </Solution>

@@ -1,3 +1,4 @@
+using AssetRipper.Export.Modules.Shaders.Handlers;
 using AssetRipper.Export.UnityProjects.Deduplication;
 using AssetRipper.Export.UnityProjects.Shaders;
 using AssetRipper.Processing;
@@ -89,7 +90,7 @@ public class PremiumFeatureTests
 		DecompiledShaderTextExporter.WriteWarningHeader(writer);
 
 		string output = stringBuilder.ToString();
-		await Assert.That(output.Contains("Shader decompilation is not available", StringComparison.Ordinal)).IsTrue();
+		await Assert.That(output.Contains("Shader decompilation failed for this shader", StringComparison.Ordinal)).IsTrue();
 		await Assert.That(output.Contains("dummy shader body", StringComparison.Ordinal)).IsTrue();
 	}
 
@@ -114,5 +115,41 @@ public class PremiumFeatureTests
 		string key = AssetDeduplicationRegistry.ComputeKey("MovieTexture", 152, [1, 2, 3]);
 
 		await Assert.That(key.StartsWith("MovieTexture:152:", StringComparison.Ordinal)).IsTrue();
+	}
+
+	[Test]
+	public async Task DxilIsDetectedFromDxbcContainer()
+	{
+		byte[] container = CreateDxilContainer();
+
+		await Assert.That(DxilHandler.IsDxil(container)).IsTrue();
+		await Assert.That(DxilHandler.IsDxil(new byte[64])).IsFalse();
+	}
+
+	[Test]
+	public async Task DxilDisassemblyRequiresWindowsDxc()
+	{
+		if (OperatingSystem.IsWindows())
+		{
+			return;
+		}
+
+		byte[] container = CreateDxilContainer();
+
+		bool supported = DxilHandler.TryDisassemble(container, out string? _, out string? reason);
+
+		await Assert.That(supported).IsFalse();
+		await Assert.That(reason).IsNotNull();
+		await Assert.That(reason).Contains("Windows-only");
+	}
+
+	private static byte[] CreateDxilContainer()
+	{
+		byte[] container = new byte[64];
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(container, 0x43425844); // "DXBC"
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(container.AsSpan(28), 1); // 1 chunk
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(container.AsSpan(32), 0x4C495844); // "DXIL"
+		System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(container.AsSpan(36), 0); // chunk size
+		return container;
 	}
 }

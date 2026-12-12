@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputPath>..\0Bins\Other\AssetRipper.Export.Modules.Shaders\$(Configuration)\</OutputPath>
+		<IntermediateOutputPath>..\0Bins\obj\AssetRipper.Export.Modules.Shaders\$(Configuration)\</IntermediateOutputPath>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AssetRipper.Import\AssetRipper.Import.csproj" />
+		<ProjectReference Include="..\Smolv\Smolv.csproj" />
+		<ProjectReference Include="..\SpirV\SpirV.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DXDecompiler-ly" Version="0.0.1" />
+		<PackageReference Include="Microsoft.Direct3D.DXC" Version="1.7.2207.8" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="$(NuGetPackageRoot)microsoft.direct3d.dxc/1.7.2207.8/build/native/bin/x64/dxcompiler.dll" Link="dxcompiler.dll" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="$(NuGetPackageRoot)microsoft.direct3d.dxc/1.7.2207.8/build/native/bin/x64/dxil.dll" Link="dxil.dll" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="$(NuGetPackageRoot)microsoft.direct3d.dxc/1.7.2207.8/build/native/bin/arm64/dxcompiler.dll" Link="arm64/dxcompiler.dll" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="$(NuGetPackageRoot)microsoft.direct3d.dxc/1.7.2207.8/build/native/bin/arm64/dxil.dll" Link="arm64/dxil.dll" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

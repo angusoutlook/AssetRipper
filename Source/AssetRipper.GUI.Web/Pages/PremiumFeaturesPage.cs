@@ -55,7 +55,7 @@ public sealed class PremiumFeaturesPage : DefaultPage
 
 	private static bool ShaderDecompilationSupported(GPUPlatform platform)
 	{
-		return platform is GPUPlatform.Vulkan || (platform.IsDirectX() && OperatingSystem.IsWindows()) || platform.IsOpenGL();
+		return platform is GPUPlatform.Vulkan or GPUPlatform.Metal || platform.IsDirectX() || platform.IsOpenGL();
 	}
 
 	private static FeatureStatus GetFeatureStatus<T>(Func<T, bool>? needsFeatureFunction, Func<T, bool>? isSupportedFunction)
