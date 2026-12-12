@@ -510,7 +510,7 @@ IShader
 
 ## 11.3 未完成 / 阻塞
 
-### Shader Decompilation
+### Shader Decompilation（已由 §11.7 更新，原状态保留作历史记录）
 
 - 未实现。
 - 原因：
@@ -618,3 +618,141 @@ IShader
   - 关闭导出比开启导出多 4 个文件：`AudioA.ogg`、`AudioA.ogg.meta`、`TextA.txt`、`TextA.txt.meta`
   - 开启导出中保留的 `AudioB.ogg` / `TextB.txt` 与关闭导出中被合并文件 SHA256 一致
   - 被合并文件的旧 GUID 在开启导出中不再出现
+
+## 11.7 Shader Decompilation 接入（2026-12-12，续 §11.4）
+
+### 已恢复并接入的代码
+
+- 恢复三个未跟踪源码目录，逐文件确认与历史删除提交一致：
+  - `Source/AssetRipper.Export.Modules.Shader/`（来自 `09221814d^`）
+  - `Source/Smolv/`、`Source/SpirV/`（来自 `2205c68da^`）
+- `AssetRipper.slnx` 加入以上三个项目；`AssetRipper.Export.UnityProjects.csproj` 增加 shader 模块项目引用。
+- `Source/AssetRipper.Export.UnityProjects/Shaders/DecompiledShaderTextExporter.cs` 由旧 `USCShaderExporter` 恢复并改写：
+  - DXBC shader 使用 USC 管线反编译为 HLSL。
+  - Vulkan 使用 Smolv + SpirV 输出 SPIR-V 反汇编。
+  - OpenGL/GLES/GlCore、Metal 使用对应 listing 导出器。
+  - 任一 shader 失败时写回 dummy shader，并带明确 warning header，不再静默伪装为真实反编译。
+- 恢复 `Source/AssetRipper.Export.UnityProjects/Shaders/UnityShaderConstants.cs`。
+- `ProjectExporter.Overrides.cs` 的 `ShaderExportMode.Decompile` 继续使用 `DecompiledShaderTextExporter`，但现在该导出器执行真实反编译，而不是 warning-only fallback。
+- Free UI 打开 Decompile 选项：
+  - `ShaderExportModeDropDownSetting.cs` 去掉 `GameFileLoader.Premium` gate。
+  - `PremiumFeaturesPage.cs` 的支持性检测不再要求 Windows；DXBC 反编译器为纯托管实现，可从导出数据跨平台反编译。
+
+### SourceGenerated 1.4 / .NET 11 适配
+
+- `SerializedExtensions.cs`：旧扩展方法改为当前 C# 14 扩展属性，例如 `SrcBlendValue()` → `SrcBlendValue`、`IsZero()` → `IsZero`、`Val` → `Value`。
+- `ZTest.None` 已移除，旧判断改为 `ZTest.Disabled`。
+- `GPUPlatform` 枚举改为 PascalCase（如 `d3d9` → `D3D9`、`gles3` → `Gles3x`）。
+
+### 验证
+
+- `dotnet build AssetRipper.slnx --no-restore`：0 错误、0 警告。
+- `AssetRipper.Tests`：374/374 通过。
+- `AssetRipper.Assets.Tests`：57/57 通过。
+- `AssetRipper.GUI.Web.Tests`：6/6 通过。
+
+### 真实应用导出验证（Sephiria Demo）
+
+- 输入：`Sephiria Demo/Sephiria.app`（Unity 2022.3.62f1，macOS 构建，177 个程序集，约 52,297 个资产）。
+- 通过无界面 GUI 分别导出：
+  - Dummy 基线：`docs/plan/fixtures/SephiriaDemo/export-dummy`
+  - Decompile：`docs/plan/fixtures/SephiriaDemo/export-decompile-final`
+  - 日志：`shader-verify-final.log`
+
+| 指标 | Dummy | Decompile |
+|---|---:|---:|
+| `.shader` 文件数 | 74 | 74 |
+| 含 `//DummyShaderTextExporter` | 74 | 0 |
+| 含 `Program "..."` 程序体 | 0 | 73 |
+| 含 `metal_stdlib` 源码 | 0 | 73 |
+| 含 `// No subprograms found` | 0 | 0 |
+
+Decompile 导出中 73 个 shader 带真实 Metal 程序体，另 1 个由内嵌源码直出；全部 dummy 标记消失。
+
+`Hidden/Universal Render Pipeline/UberPost.shader` 已从回退改为正确输出：223,538 行，含 723 个 `Program "..."`、721 条 `SubProgram`、721 处 `metal_stdlib`，没有 warning header 或 dummy 标记。
+
+验证过程中发现并修复三个实际问题：
+- `--no-build` 启动旧 GUI 输出目录导致缺少 `AssetRipper.Export.Modules.Shaders.dll`；重建 GUI 后依赖被正确复制，导出成功。
+- 旧 USC 逻辑只查 D3D11 子程序，macOS/Metal 构建首次导出 73/74 个 shader 输出 `// No subprograms found`。已增加 `ExportGenericPrograms` 回退，改用平台 listing 导出器输出真实 Metal/SPIR-V/GLSL 程序体。
+- `Shader program version 538976288 doesn't match`：诊断确认参数 blob 与程序 blob 位于不同 segment，旧 `GetSubProgram(blobIndex, paramBlobIndex)` 用同一个 segment 读取两者。已改为参数区使用自身 segment 的 reader；`PlayerSubPrograms` 与 `ParameterBlobIndices` 也改为成对枚举，避免层级错配。
+
+## 11.8 许可证补全与 DXIL 接入（2026-12-12，续 §11.7）
+
+### 许可证
+
+已新增并加入 `AssetRipper.slnx` 的 `/Solution Items/Licenses/`：
+
+- `Source/Licenses/DXDecompiler.md`
+- `Source/Licenses/UltraShaderConverter.md`
+- `Source/Licenses/DirectXShaderCompiler-MS.md`
+- `Source/Licenses/DirectXShaderCompiler-LLVM.md`
+
+### DXIL / DirectX 12
+
+- shader 模块新增 `PackageReference Microsoft.Direct3D.DXC 1.7.2207.8`。
+- 新增 `Source/AssetRipper.Export.Modules.Shader/Handlers/DxilHandler.cs`：
+  - 从 DXBC 容器中识别 `DXIL` chunk。
+  - 通过 `dxcompiler.dll` 的 `IDxcCompiler3.Disassemble` 输出 DXIL LLVM IR 反汇编。
+  - 非 Windows 明确返回 unsupported，并写入 warning，不崩溃。
+- `ShaderDXExporter` 与 `USCShaderDXExporter` 在旧 DXBC/DX9 路径前优先尝试 DXIL 导出。
+- `AssetRipper.Export.Modules.Shaders.csproj` 显式复制 DXC 的 x64/arm64 `dxcompiler.dll` 与 `dxil.dll`；Windows x64 发布目录已验证包含这些原生依赖。
+- 新增单测 `PremiumFeatureTests.DxilIsDetectedFromDxbcContainer` 与 `DxilDisassemblyRequiresWindowsDxc`；测试数变为 376。
+
+### DX9
+
+- `USCShaderDXExporter` 现在在 USC 之前调用 `TryExportDx9`。
+- DX9 shader 优先走 `DXDecompilerlyHandler.TryDecompile`，输出 HLSL；失败时继续走既有反汇编/listing。
+- DXBC（DX11）仍走 USC；DXIL chunk 在更早位置优先命中。
+
+### 验证
+
+- `dotnet build AssetRipper.slnx --no-restore`：0 错误。
+- `AssetRipper.Tests`：376/376 通过。
+- `AssetRipper.Assets.Tests`：57/57 通过。
+- `AssetRipper.GUI.Web.Tests`：6/6 通过。
+- `dotnet publish ... -r win-x64 -p:PublishAot=false`：输出包含 `dxcompiler.dll` / `dxil.dll`。
+
+### Windows fixture 构建尝试
+
+- 在 `docs/plan/fixtures/StaticBatchFixture/Assets/Editor/FixtureBuilder.cs` 新增 `BuildWindowsDx12()`：
+  - 构建 `BuildTarget.StandaloneWindows64`；
+  - 图形 API 只设为 `Direct3D12`；
+  - 输出到 `Builds/StaticBatchFixture_Win64`。
+- 本机 macOS Unity 2022.3.62f1 构建失败：`build target was unsupported`，缺少 Windows standalone build module。
+- 该脚本保留，可在装有 Windows build module 的 Unity 上继续生成 fixture。
+
+### 仍未完成
+
+- Windows DX12/DXIL 真实 Unity fixture 未构建：本机 Unity 缺少 Windows standalone build module；`BuildWindowsDx12()` 脚本已准备好，待在可构建 Windows 的 Unity 上执行。
+- 没有 Windows DX12/DXIL 真实 fixture，未做端到端导出验证；DXIL 目前输出的是 LLVM IR 反汇编，不是还原后的 HLSL 源码。
+- DXIL 反汇编依赖 Windows 原生 `dxcompiler.dll`；非 Windows 只能写 unsupported warning。
+- DX9 HLSL 路径已接入，但尚无真实 DX9 fixture 做端到端验证。
+- 自动化测试新增了 DXIL 容器识别与非 Windows unsupported 行为，但真实 shader 导出对照仍是人工端到端验证；Sephiria Demo 结果见 §11.7。
+- 未把导出的 Unity 工程重新导入 Unity 2022.3 做编译验收。
+
+---
+
+## 11.9 当前工作区状态备注（2026-12-12）
+
+### Git 状态
+
+- 分支 `angus` 领先 `origin/angus` 5 个提交；已提交内容为静态网格拆分、去重与计划文档，非本轮工作区改动。
+- 工作区有 10 个已跟踪文件被修改（含本备注），无暂存内容；改动即 §11.7、§11.8 的 shader 反编译接入、DXIL/DX9 扩展、许可证、测试与本备注。
+- 未跟踪文件 119 个：三个 shader 相关源码目录（`AssetRipper.Export.Modules.Shader`、`Smolv`、`SpirV`）和四份许可证仍待入库。
+- `.gitignore` 已补 `docs/plan/fixtures/**/export-*/` 与 `/shader-verify-final.log`；Sephiria Demo 两次导出产物和验证日志不再计入 git 状态。§11.1 中“各分支同指向 `ff89de6ba`”为历史快照，已被本轮提交推翻。
+
+### 实施情况汇总
+
+| 功能 | 状态 | 依据 |
+|---|---|---|
+| Static Mesh Separation | 已完成：代码恢复/适配、UI 打开、默认值关闭，并有 Unity fixture 导出对照 | §11.2、§11.4 |
+| Asset Deduplication | MVP 已完成并扩展至 `TextAsset`、`MovieTexture`、`VideoClip`、`AudioClip`；Unity fixture 导出对照通过；高风险类型明确排除，默认关闭 | §11.6 |
+| Shader Decompilation | 主体已接入：DXBC/USC→HLSL，Vulkan/Smolv+SpirV，OpenGL/Metal listing；Sephiria Demo 74 个 shader 全部去掉 dummy 标记，其中 73 个含真实程序体 | §11.7 |
+| DXIL / DX9 | 路径已接入并有单元测试，但缺真实 Windows fixture；DXIL 当前输出 LLVM IR 反汇编，非还原 HLSL | §11.8 |
+
+### 仍需收尾
+
+1. 在装有 Windows standalone build module 的 Unity 上执行 `BuildWindowsDx12()`，补 DX12/DXIL 端到端验证。
+2. 补真实 DX9 fixture，验证 `TryExportDx9` 端到端结果。
+3. 把导出的 Unity 工程重新导入 Unity 2022.3，做 ShaderLab 编译验收。
+4. 将 119 个未跟踪源码/许可证文件纳入提交；§11.1、§11.3 保留为历史记录，当前状态以 §11.7、§11.8 和本备注为准。
