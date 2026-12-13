@@ -1,6 +1,7 @@
 ﻿using AssetRipper.Assets;
 using AssetRipper.Assets.Bundles;
 using AssetRipper.Export.UnityProjects.Deduplication;
+using AssetRipper.Export.UnityProjects.Shaders;
 using AssetRipper.Import.Configuration;
 using AssetRipper.Import.Logging;
 
@@ -16,6 +17,7 @@ public sealed partial class ProjectExporter
 
 	private readonly ObjectHandlerStack<IAssetExporter> assetExporterStack = new();
 	private readonly AssetDeduplicationRegistry? deduplicationRegistry;
+	private readonly MaterialShaderUsageAnalyzer shaderUsageAnalyzer = new();
 
 	/// <summary>Adds an exporter to the stack of exporters for this asset type.</summary>
 	/// <typeparam name="T">The c sharp type of this asset type. Any inherited types also get this exporter.</typeparam>
@@ -76,11 +78,13 @@ public sealed partial class ProjectExporter
 	public void Export(GameBundle fileCollection, CoreConfiguration options, FileSystem fileSystem)
 	{
 		EventExportPreparationStarted?.Invoke();
-		List<IExportCollection> collections = CreateCollections(fileCollection);
+		IUnityObjectBase[] assets = fileCollection.FetchAssets().ToArray();
+		shaderUsageAnalyzer.Analyze(assets);
+		List<IExportCollection> collections = CreateCollections(assets);
 		EventExportPreparationFinished?.Invoke();
 
 		EventExportStarted?.Invoke();
-		ProjectAssetContainer container = new ProjectAssetContainer(this, options, fileCollection.FetchAssets(), collections);
+		ProjectAssetContainer container = new ProjectAssetContainer(this, options, assets, collections);
 		int exportableCount = collections.Count(c => c.Exportable);
 		int currentExportable = 0;
 
@@ -103,12 +107,12 @@ public sealed partial class ProjectExporter
 		EventExportFinished?.Invoke();
 	}
 
-	private List<IExportCollection> CreateCollections(GameBundle fileCollection)
+	private List<IExportCollection> CreateCollections(IEnumerable<IUnityObjectBase> assets)
 	{
 		List<IExportCollection> collections = new();
 		HashSet<IUnityObjectBase> queued = new();
 
-		foreach (IUnityObjectBase asset in fileCollection.FetchAssets())
+		foreach (IUnityObjectBase asset in assets)
 		{
 			if (!queued.Contains(asset))
 			{

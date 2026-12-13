@@ -1,6 +1,8 @@
 using AsmResolver.DotNet;
 using AssetRipper.Assets;
+using AssetRipper.Export.UnityProjects.Project;
 using AssetRipper.Export.UnityProjects.Scripts.AssemblyDefinitions;
+using AssetRipper.Export.UnityProjects.Shaders;
 using AssetRipper.Import.Logging;
 using AssetRipper.Import.Structure.Assembly;
 using AssetRipper.Import.Structure.Assembly.Managers;
@@ -77,6 +79,12 @@ public sealed class ScriptExportCollection : ScriptExportCollectionBase
 			}
 			else if (exportType is AssemblyExportType.Save)
 			{
+				if (ShouldSkipMigratableAssembly(assemblyName))
+				{
+					Logger.Info(LogCategory.Export, $"Skipping fully migrated assembly {assemblyName}");
+					continue;
+				}
+
 				Logger.Info(LogCategory.Export, $"Saving {assemblyName}");
 				fileSystem.Directory.Create(pluginsFolder);
 				string outputPath = fileSystem.Path.Join(pluginsFolder, SpecialFileNames.AddAssemblyFileExtension(assemblyName));
@@ -149,6 +157,12 @@ public sealed class ScriptExportCollection : ScriptExportCollectionBase
 		Meta meta = new Meta(guid, importer);
 		ExportMeta(container, meta, path, fileSystem);
 
+	}
+
+	private bool ShouldSkipMigratableAssembly(string assemblyName)
+	{
+		return AssetExporter.PackageMigrationProfile.PackageSet.Count > 0
+			&& OfficialPackageMigration.IsMigratable(assemblyName);
 	}
 
 	public override string Name => nameof(ScriptExportCollection);

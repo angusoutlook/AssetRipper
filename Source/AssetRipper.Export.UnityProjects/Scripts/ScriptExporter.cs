@@ -1,5 +1,8 @@
 ﻿using AssetRipper.Assets;
 using AssetRipper.Export.Configuration;
+using AssetRipper.Export.UnityProjects.Project;
+using AssetRipper.Export.UnityProjects.Shaders;
+using AssetRipper.Import.Logging;
 using AssetRipper.Import.Structure.Assembly;
 using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.SourceGenerated;
@@ -20,10 +23,12 @@ public class ScriptExporter : IAssetExporter
 		};
 		ExportMode = configuration.ExportSettings.ScriptExportMode;
 		ReferenceAssemblyDictionary = ReferenceAssemblies.GetReferenceAssemblies(AssemblyManager, configuration.Version);
+		PackageMigrationProfile = UnityVersionProfile.Create(configuration.Version, RenderPipelineDetector.Detect(AssemblyManager));
 	}
 
 	public IAssemblyManager AssemblyManager { get; }
 	public ScriptExportMode ExportMode { get; }
+	public UnityVersionProfile PackageMigrationProfile { get; }
 	internal ScriptDecompiler Decompiler { get; }
 	internal Dictionary<string, UnityGuid> ReferenceAssemblyDictionary { get; }
 	private bool HasDecompiled { get; set; } = false;
@@ -65,11 +70,25 @@ public class ScriptExporter : IAssetExporter
 
 	public MetaPtr CreateExportPointer(IMonoScript script)
 	{
+		int scriptFileId = ScriptHashing.CalculateScriptFileID(script);
+		string assemblyName = script.GetAssemblyNameFixed();
+		if (PackageMigrationProfile.PackageSet.Count > 0
+			&& OfficialPackageMigration.IsMigratable(assemblyName)
+			&& OfficialPackageMigration.TryGetScriptGuid(assemblyName, script.Namespace.String, script.ClassName_R.String, out UnityGuid packageScriptGuid))
+		{
+			return new(MonoScriptDecompiledFileID, packageScriptGuid, AssetType.Meta);
+		}
+		if (PackageMigrationProfile.PackageSet.Count > 0 && OfficialPackageMigration.IsMigratable(assemblyName))
+		{
+			Logger.Warning(LogCategory.Export, $"No package source GUID mapping for script '{script.ClassName_R}' in '{assemblyName}'; falling back to assembly GUID.");
+		}
+
 		return GetExportType(script) switch
 		{
 			AssemblyExportType.Decompile => new(MonoScriptDecompiledFileID, ScriptHashing.CalculateScriptGuid(script), AssetType.Meta),
-			AssemblyExportType.Skip => new(ScriptHashing.CalculateScriptFileID(script), ReferenceAssemblyDictionary[script.GetAssemblyNameFixed()], AssetType.Meta),
-			_ => new(ScriptHashing.CalculateScriptFileID(script), ScriptHashing.CalculateAssemblyGuid(script), AssetType.Meta),
+			AssemblyExportType.Skip when ReferenceAssemblyDictionary.TryGetValue(script.GetAssemblyNameFixed(), out UnityGuid referenceGuid)
+				=> new(scriptFileId, referenceGuid, AssetType.Meta),
+			_ => new(scriptFileId, ScriptHashing.CalculateAssemblyGuid(script), AssetType.Meta),
 		};
 	}
 

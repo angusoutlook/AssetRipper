@@ -142,10 +142,11 @@ partial class ProjectExporter
 		OverrideExporter<ITexture>(fontAssetExporter);
 
 		//Shader exporters
+		UnityVersionProfile shaderProfile = UnityVersionProfile.Create(settings.Version, RenderPipelineDetector.Detect(assemblyManager));
 		OverrideExporter<IShader>(settings.ExportSettings.ShaderExportMode switch
 		{
 			ShaderExportMode.Yaml => new YamlShaderExporter(),
-			ShaderExportMode.Decompile => new DecompiledShaderTextExporter(),
+			ShaderExportMode.Decompile => new DecompiledShaderTextExporter(shaderProfile, shaderUsageAnalyzer),
 			_ => new DummyShaderTextExporter(),
 		});
 		OverrideExporter<IShader>(new SimpleShaderExporter());

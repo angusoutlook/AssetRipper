@@ -31,11 +31,23 @@ namespace AssetRipper.Export.UnityProjects.Shaders;
 /// <summary>
 /// Exports shaders to compilable ShaderLab.
 /// DXBC shaders are decompiled by the managed USC pipeline. Other platforms are
-/// preserved as commented listings with a minimal HLSL fallback so Unity can compile them.
+/// preserved as commented listings with a semantic HLSL template so Unity can compile them.
 /// Any failure falls back to a dummy shader with an explicit warning header.
 /// </summary>
 public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 {
+	private readonly ShaderCompatibilityClassifier classifier;
+	private readonly SemanticShaderTemplates templates;
+	private readonly MaterialShaderUsageAnalyzer usageAnalyzer;
+
+	public DecompiledShaderTextExporter(UnityVersionProfile profile, MaterialShaderUsageAnalyzer usageAnalyzer)
+	{
+		ArgumentNullException.ThrowIfNull(profile);
+		this.usageAnalyzer = usageAnalyzer ?? throw new ArgumentNullException(nameof(usageAnalyzer));
+		classifier = new ShaderCompatibilityClassifier(profile, this.usageAnalyzer);
+		templates = new SemanticShaderTemplates(profile);
+	}
+
 	public static void WriteWarningHeader(TextWriter writer)
 	{
 		writer.WriteLine("// WARNING: Shader decompilation failed for this shader.");
@@ -98,14 +110,20 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		}
 	}
 
-	private static void ExportBinary(IShader shader, Stream stream, Func<GPUPlatform, ShaderTextExporter> exporterInstantiator)
+	private void ExportBinary(IShader shader, Stream stream, Func<GPUPlatform, ShaderTextExporter> exporterInstantiator)
 	{
+		ShaderCompatibilityInput input = classifier.CreateInput(shader);
+		if (input.Kind != ShaderSemanticKind.Unknown)
+		{
+			Logger.Info(LogCategory.Export, $"Shader '{input.Name}' uses semantic template {input.Kind}");
+		}
+
 		if (shader.Has_ParsedForm())
 		{
 			using ShaderWriter writer = new ShaderWriter(stream, shader, exporterInstantiator);
 			writer.WriteQuotesAroundProgram = false; // this can be removed after ESSWC is finished
 													 //((SerializedShader)shader.ParsedForm).Export(writer);
-			ExportSerializedShaderDecomp(shader.ParsedForm, writer);
+			ExportSerializedShaderDecomp(shader.ParsedForm, writer, input);
 		}
 		else if (shader.Has_CompressedBlob())
 		{
@@ -133,7 +151,7 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 	// isn't compatible with the way SerializedExtensions
 	// does it
 
-	private static void ExportSerializedShaderDecomp(ISerializedShader _this, ShaderWriter writer)
+	private void ExportSerializedShaderDecomp(ISerializedShader _this, ShaderWriter writer, ShaderCompatibilityInput input)
 	{
 		writer.Write($"Shader \"{_this.Name.String}\" {{\n");
 
@@ -141,7 +159,7 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 
 		for (int i = 0; i < _this.SubShaders.Count; i++)
 		{
-			ExportSubShaderDecomp(_this.SubShaders[i], writer);
+			ExportSubShaderDecomp(_this.SubShaders[i], writer, input);
 		}
 
 		if (_this.FallbackName.String.Length != 0)
@@ -159,7 +177,7 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		writer.Write('}');
 	}
 
-	private static void ExportSubShaderDecomp(ISerializedSubShader _this, ShaderWriter writer)
+	private void ExportSubShaderDecomp(ISerializedSubShader _this, ShaderWriter writer, ShaderCompatibilityInput input)
 	{
 		writer.WriteIndent(1);
 		writer.Write("SubShader {\n");
@@ -171,13 +189,13 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		_this.Tags.Export(writer, 2);
 		for (int i = 0; i < _this.Passes.Count; i++)
 		{
-			ExportPassDecomp(_this.Passes[i], writer);
+			ExportPassDecomp(_this.Passes[i], writer, input);
 		}
 		if (_this.Passes.Count == 0)
 		{
 			writer.WriteIndent(2);
 			writer.Write("Pass {\n");
-			WriteCompilableFallbackProgram(writer);
+			WriteSemanticProgram(writer, input);
 			writer.WriteIndent(2);
 			writer.Write("}\n");
 		}
@@ -185,10 +203,10 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		writer.Write("}\n");
 	}
 
-	private static void ExportGenericPrograms(ISerializedPass _this, ShaderWriter writer)
+	private void ExportGenericPrograms(ISerializedPass _this, ShaderWriter writer, ShaderCompatibilityInput input)
 	{
 		WriteDecompiledProgramsAsComments(_this, writer);
-		WriteCompilableFallbackProgram(writer);
+		WriteSemanticProgram(writer, input);
 	}
 
 	private static void WriteDecompiledProgramsAsComments(ISerializedPass pass, ShaderWriter writer)
@@ -237,35 +255,16 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 		}
 	}
 
-	private static void WriteCompilableFallbackProgram(ShaderWriter writer)
+	private void WriteSemanticProgram(ShaderWriter writer, ShaderCompatibilityInput input)
 	{
 		writer.WriteIndent(3);
-		writer.WriteLine("// The active program is a minimal HLSL fallback so Unity can compile the shader.");
+		writer.WriteLine("// The active program is a semantic template generated by AssetRipper.");
 		writer.WriteIndent(3);
 		writer.WriteLine("// Platform-specific decompiled listings above are not valid ShaderLab source.");
-		writer.WriteIndent(3);
-		writer.WriteLine("CGPROGRAM");
-		writer.WriteIndent(3);
-		writer.WriteLine("#pragma vertex vert");
-		writer.WriteIndent(3);
-		writer.WriteLine("#pragma fragment frag");
-		writer.WriteIndent(3);
-		writer.WriteLine("#pragma multi_compile_local _ BLIT_DECODE_HDR");
-		writer.WriteIndent(3);
-		writer.WriteLine("#include \"UnityCG.cginc\"");
-		writer.WriteIndent(3);
-		writer.WriteLine("struct appdata { float4 vertex : POSITION; };");
-		writer.WriteIndent(3);
-		writer.WriteLine("struct v2f { float4 pos : SV_POSITION; };");
-		writer.WriteIndent(3);
-		writer.WriteLine("v2f vert(appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); return o; }");
-		writer.WriteIndent(3);
-		writer.WriteLine("fixed4 frag(v2f i) : SV_Target { return fixed4(1, 1, 1, 1); }");
-		writer.WriteIndent(3);
-		writer.WriteLine("ENDCG");
+		templates.Write(writer, 3, input);
 	}
 
-	private static void ExportPassDecomp(ISerializedPass _this, ShaderWriter writer)
+	private void ExportPassDecomp(ISerializedPass _this, ShaderWriter writer, ShaderCompatibilityInput input)
 	{
 		writer.WriteIndent(2);
 		writer.Write($"{(SerializedPassType)_this.Type} ");
@@ -288,7 +287,12 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 			}
 			else if ((SerializedPassType)_this.Type == SerializedPassType.Pass)
 			{
-				_this.State.Export(writer);
+				StringBuilder stateBuilder = new();
+				using (StringWriter stateWriter = new(stateBuilder, CultureInfo.InvariantCulture) { NewLine = "\n" })
+				{
+					_this.State.Export(stateWriter);
+				}
+				writer.Write(SemanticPassStateRewriter.Rewrite(stateBuilder.ToString(), input));
 
 				bool hasVertex = (_this.ProgramMask & ShaderType.Vertex.ToProgramMask()) != 0;
 				bool hasFragment = (_this.ProgramMask & ShaderType.Fragment.ToProgramMask()) != 0;
@@ -311,7 +315,7 @@ public sealed class DecompiledShaderTextExporter : ShaderExporterBase
 				if ((hasVertex && (vertexSubPrograms is null || vertexSubPrograms.Count == 0))
 					|| (hasFragment && (fragmentSubPrograms is null || fragmentSubPrograms.Count == 0)))
 				{
-					ExportGenericPrograms(_this, writer);
+					ExportGenericPrograms(_this, writer, input);
 					writer.WriteIndent(2);
 					writer.Write("}\n");
 					return;

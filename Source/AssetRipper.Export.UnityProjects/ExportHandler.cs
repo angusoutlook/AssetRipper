@@ -141,6 +141,11 @@ public class ExportHandler
 		yield return new PackageManifestPostExporter();
 		yield return new StreamingAssetsPostExporter();
 		yield return new DllPostExporter();
+		yield return new OfficialPackageMigrationReportExporter();
+		yield return new RuntimeCompatibilityReportExporter();
+		yield return new ShaderMaterialRedirectPostExporter();
+		yield return new FontAtlasImportPostExporter();
+		yield return new ExportValidationReportExporter();
 		yield return new PathIdMapExporter();
 	}
 
