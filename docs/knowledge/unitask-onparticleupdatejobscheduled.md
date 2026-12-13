@@ -78,5 +78,7 @@ il.Emit(OpCodes.Ret);
 
 - `exports/sephiliria-demo3/ExportedProject/Assets/Plugins/UniTask.dll`
 - `exports/sephiliria-demo3/AuxiliaryFiles/GameAssemblies/UniTask.dll`
+- `exports/sephiliria-demo4/ExportedProject/Assets/Plugins/UniTask.dll`（2026-12-13，使用 demo4 自身 DLL 版本重新 IL 补丁，未复制 demo3 文件）
+- `exports/sephiliria-demo4/AuxiliaryFiles/GameAssemblies/UniTask.dll`
 
 `ikdasm` 验证：类里同时存在带参数的 `OnParticleUpdateJobScheduled_Internal` 和无参的 `OnParticleUpdateJobScheduled`。

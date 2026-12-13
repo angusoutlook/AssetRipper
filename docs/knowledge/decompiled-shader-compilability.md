@@ -63,7 +63,7 @@ ENDCG
 ## 验证
 
 - `dotnet build AssetRipper.slnx --no-restore`：成功。
-- `dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj --no-build`：376/376 通过。
+- `dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj --no-build`：历史阶段 376/376 通过；当前测试总数见 `docs/plan/00-assetripper-improvement-plan.md`。
 - `exports/sephiliria-demo2` 的 71 个 `.shader` 已应用等价文本修正：
   - 70 个文件插入 `CGPROGRAM` fallback；
   - 活跃的 `Program "..."` 与 `GpuProgramID` 残留均为 0。

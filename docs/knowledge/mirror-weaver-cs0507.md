@@ -39,7 +39,7 @@ Sephiria Demo 的导出结果是 132 条（66 个类 × 2 个方法）。错误�
 - 逐个方法名维护替换规则不可持续，且存在误伤正常 `public override` 的风险；
 - 导出脚本本身是可按目标工程二次修正的产物，手工处理更合适。
 
-曾实现过 `ILSpyWholeProjectDecompiler.CreateFile` 缓冲并替换访问修饰符的方案，编译和 378 项测试均通过，但已按上述理由撤销。
+曾实现过 `ILSpyWholeProjectDecompiler.CreateFile` 缓冲并替换访问修饰符的方案，编译和当时 378 项测试均通过（历史快照，非当前总数），但已按上述理由撤销。
 
 ## 手工处理
 
@@ -76,11 +76,15 @@ grep -rn "public override void \(Serialize\|Deserialize\)SyncVars" \
   Assets/Scripts --include='*.cs'
 ```
 
-无输出即表示处理干净。Sephiria Demo 的 `export-dummy` 与 `export-decompile-final` 已各修正 138 个脚本文件。
+无输出即表示处理干净。Sephiria Demo 的 `export-dummy` 与 `export-decompile-final` 已各修正 138 个脚本文件；`exports/sephiliria-demo4/ExportedProject` 于 2026-12-13 按同法修正 138 个脚本文件、276 个方法，剩余模式数为 0。
 
 ## 衍生问题：CS0191
 
 修复 CS0507 后，demo2 又暴露出 `readonly struct` 对象初始化器导致的 CS0191。现象、根因和处理方式已单独记录于 [readonly-struct-object-initializer-cs0191.md](readonly-struct-object-initializer-cs0191.md)。
+
+## 衍生 warning：CS0436 GeneratedNetworkCode
+
+CS0436 的现象、根因、处理与验证已独立记录于 [cs0436-generated-network-code-conflict.md](cs0436-generated-network-code-conflict.md)，本文件不重复维护。
 
 ## 注意
 

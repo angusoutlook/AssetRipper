@@ -47,6 +47,7 @@
 - `Unity.VisualScripting.Flow.dll`
 - `Unity.VisualScripting.State.dll`
 - `Unity.InternalAPIEngineBridge.001.dll`（与 `com.unity.2d.common` 包的 `InternalBridgeDef.asmdef` 同名）
+- demo4 于 2026-12-13 按同类清单手工删除 33 种可迁移官方 Player DLL 及 `.meta`（共 66 个文件）；删除后剩余 DLL 52 个，可迁移残留 0，`Unity.2D.Tilemap.Extras` 与 15 个 `Unity.Services.*` 白名单 DLL 保留。`AuxiliaryFiles/GameAssemblies` 未改，可作为回滚来源。
 
 ### 脚本引用迁移
 

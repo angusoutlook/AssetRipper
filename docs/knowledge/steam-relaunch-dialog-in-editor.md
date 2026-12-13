@@ -65,10 +65,11 @@ SteamAPI.RestartAppIfNecessary(AppId_t.Invalid)
    改为：
 
    ```il
+   pop
    ldc.i4.0
    ```
 
-   也就是让“是否需要重启”永远返回 false，后续的 `SteamAPI.Init()` 和初始化状态逻辑继续正常执行。
+   让“是否需要重启”永远返回 false，后续的 `SteamAPI.Init()` 和初始化状态逻辑继续正常执行。**必须先弹掉原调用参数**：新版程序集在 `call` 前压入了 `AppId_t`，只写 `ldc.i4.0` 会让参数残留在求值栈，并在方法 `ret` 处触发 `InvalidProgramException`。旧版调用点若本来没有压栈，才可以直接写 `ldc.i4.0`；必须按实际 IL 栈状态判断，不能固定套用。
 
 2. 对反编译出的 `SteamManager.cs` 加 Editor 保护：
    ```csharp
@@ -88,6 +89,12 @@ SteamAPI.RestartAppIfNecessary(AppId_t.Invalid)
 - `exports/sephiliria-demo3/ExportedProject/Assets/Plugins/Heathen.Steamworks.dll`
 - `exports/sephiliria-demo3/AuxiliaryFiles/GameAssemblies/Heathen.Steamworks.dll`
 - `exports/sephiliria-demo3/ExportedProject/Assets/Scripts/Assembly-CSharp/SteamManager.cs`
+- `exports/sephiliria-demo4/ExportedProject/Assets/Plugins/Heathen.Steamworks.dll`（2026-12-13，使用 demo3 已验证补丁版本恢复并同步）
+- `exports/sephiliria-demo4/AuxiliaryFiles/GameAssemblies/Heathen.Steamworks.dll`
+- `exports/sephiliria-demo4/ExportedProject/Assets/Scripts/Assembly-CSharp/SteamManager.cs`（`RestartAppIfNecessary` 已包在 `#if !UNITY_EDITOR` 内）
+- `exports/sephiliria-demo5/ExportedProject/Assets/Plugins/Heathen.Steamworks.dll`（2026-12-13，新版程序集使用 `pop; ldc.i4.0`，修复 `IL_0302: ret` 的 `InvalidProgramException`）
+- `exports/sephiliria-demo5/AuxiliaryFiles/GameAssemblies/Heathen.Steamworks.dll`
+- `exports/sephiliria-demo5/ExportedProject/Assets/Scripts/Assembly-CSharp/SteamManager.cs`
 
 校验：
 

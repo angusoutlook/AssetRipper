@@ -77,7 +77,7 @@ grep -rn "new DamageKey" Assets/Scripts --include='*.cs'
 grep -rn "error CS0191" <unity-editor-log>
 ```
 
-生成代码中不再出现 `new DamageKey { ... }`，Unity 控制台中不再有 CS0191 即可。demo2 已按此方式修复，`_Read_DamageKey` 位于 `GeneratedNetworkCode.cs:855`。
+生成代码中不再出现 `new DamageKey { ... }`，Unity 控制台中不再有 CS0191 即可。demo2 已按此方式修复，`_Read_DamageKey` 位于 `GeneratedNetworkCode.cs:855`；demo4 于 2026-12-13 同样修正，剩余对象初始化器模式数为 0。
 
 ## 注意
 
