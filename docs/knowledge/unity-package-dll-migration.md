@@ -88,3 +88,15 @@ Mirror、UniTask、FMOD、Heathen/Steamworks、AstarPathfinding、Febucci、XNod
 2. 删除 `Library`。
 3. 重新打开工程，让 Package Manager 解析全部依赖。
 4. 若 Tilemap Extras 或 Services 引发 Editor 错误，再按对应包版本单独处理。
+
+## Cinemachine 3.1.6：dummy DLL 导致 Timeline track 无效 Playable（2026-12-15）
+
+- 适用 Unity 版本：`6000.3.25f1`；包版本：Cinemachine 3.1.6、Splines 2.9.1。
+- 现象：打开 Timeline 时 `Track Cinemachine Track of type Unity.Cinemachine.CinemachineTrack has no notifications and returns an invalid mixer Playable`。
+- 根因：导出的 `Unity.Cinemachine.dll` 与 `Unity.Splines.dll` 是 Player 版 dummy DLL，保留类型/方法签名但方法体为空；`CinemachineTrack.CreateTrackMixer` 返回默认 `Playable`，因此无效。不是场景或 Timeline 资产损坏。
+- 产物级处理（按 R-00，只用于当前导出）：
+  - 从本机缓存的 Cinemachine 3.1.6 / Splines 2.9.1 包取得 13 个脚本的 `.cs.meta` GUID。
+  - 把 148 处 Cinemachine script 引用和 9 处 Splines 引用从旧 DLL GUID + MD4 fileID 改为包源码 GUID + `fileID: 11500000`。M 脚本映射按 `namespace + class` 的 MD4 fileID 反算类名，不能按资产名猜。
+  - `Packages/manifest.json` 增加 `com.unity.cinemachine: 3.1.6` 与 `com.unity.splines: 2.9.1`；删除 `Assets/Plugins/Unity.Cinemachine.dll/.meta` 与 `Unity.Splines.dll/.meta`，避免与包类型冲突。
+- 验证：旧 DLL GUID 残留 0；Plugins 仅剩 `System.Runtime.CompilerServices.Unsafe.dll` 与 `__Generated.dll`；包源码 `CinemachineTrack.CreateTrackMixer` 确认返回 `ScriptPlayable<CinemachinePlayableMixer>`。
+- 这是当前产物的手工迁移，未在 AssetRipper 源码中按“第三方包 DLL → 对应包源码”做通用规则；若要源码化需新 fixture 与 R-00 评估。

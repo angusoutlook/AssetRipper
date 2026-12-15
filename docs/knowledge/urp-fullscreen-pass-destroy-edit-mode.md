@@ -1,6 +1,7 @@
 # URP FullScreenPass 在编辑模式调用 Destroy 的警告
 
 - 记录日期：2026-12-12
+- 适用 Unity 版本：`2022.3.62f1`（URP 14.0.x，正文原始记录）与 `6000.3.25f1`（URP 17.3.0，文末 2026-12-15 补充）；其他版本需重新核对包与程序集版本
 - 适用：AssetRipper 导出工程中包含 URP `FullScreenPassRendererFeature` 资产
 - 状态：已知 URP/Editor 兼容问题；通过 IL 补丁修复导出产物
 
@@ -127,3 +128,23 @@ Plugin 'Assets/Plugins/Unity.Burst.dll' has the same filename as Assembly Defini
 - 旧的 URP DLL 已从工程移除，Package Manager 提供 Editor + Runtime 两套程序集。
 - 需要完全关闭 Unity，删除 `Library`，重新打开工程，让 Package Manager 重新解析依赖并导入资产。
 - 之前对 `CoreUtils.Destroy` 和 `FullScreenRenderPass.Dispose` 做的 IL 补丁只是过渡手段，不再作为最终方案。AuxiliaryFiles 中可能仍保留补丁过的 DLL 副本，但工程不再加载它们。
+
+## Unity 6.3 sample 重导出的新增冲突（2026-12-15）
+
+- URP 17.3 的 `SortingGroupEditor2DURP.cs` 报 `CS1069: 'RenderAs2D' ... forwarded to assembly 'UnityEngine.RenderAs2DModule'`。根因不是模块缺失：原始 sample 工程没有这个插件也能打开；AssetRipper 把 Player 里的 `UnityEngine.RenderAs2DModule.dll` 当成插件导出，遮蔽了 Editor 自带的真实引擎程序集。处理：删除 `Assets/Plugins/UnityEngine.RenderAs2DModule.dll` 及 `.meta`，让 Unity 使用自己的引擎模块。同类引擎模块 dummy（`UnityEngine.AdaptivePerformanceModule.dll`、`UnityEngine.UnityConsentModule.dll`）也一并删除；它们的旧 DLL GUID 在场景中均为 0 引用。
+- 另有 5 个导出 DLL 与已恢复 package 的 asmdef 同名，按本文档「程序集与包重名」规则删除 DLL 与 `.meta`：
+  - `Unity.RenderPipelines.GPUDriven.Runtime.dll`
+  - `Unity.RenderPipelines.Core.Runtime.Shared.dll`
+  - `Unity.RenderPipelines.Universal.2D.Runtime.dll`
+  - `Unity.UnifiedRayTracing.Runtime.dll`（以上由 `com.unity.render-pipelines.core` / `universal` 提供）
+  - `Unity.InternalAPIEngineBridge.004.dll`（由 `com.unity.ugui` 提供）
+- 删除前核对：这 5 个 DLL 的 GUID 在导出 YAML 中均为 0 引用，因此不需要额外做 script GUID 迁移。
+- 保留的 DLL：`Unity.Cinemachine.dll`、`Unity.Splines.dll`、`System.Runtime.CompilerServices.Unsafe.dll`、`__Generated.dll`——它们不是已恢复 package 的 asmdef 同名项。
+- 校验：修补后 `Assets/Plugins` 剩余 DLL 与工程中所有 `.asmdef` 的 `name` 交集为 0。
+- 后续仍需完全关闭 Unity、删除 `Library`、重新打开工程，让 Package Manager 重新解析依赖并重导入。
+
+## 第二轮打开后的编译诊断（2026-12-15）
+
+- `CS0672`：反编译脚本里 4 个 `ScriptableRenderPass.Execute(ScriptableRenderContext, ref RenderingData)` override 覆盖了 URP 17.3 的 obsolete 成员。只是警告，不阻断编译；按编译器提示在这 4 个方法前加 `[System.Obsolete]` 即可：`CockpitOutlinePass.cs`、`OasisFogPass.cs`、`FullscreenPassBase.cs`、`_3DSkybox.cs`。这是当前导出产物的手写修补，不是 AssetRipper 源码规则。
+- `CS0122: 'DOTSCompilerGeneratedAttribute' is inaccessible due to its protection level`：`Assets/Scripts/Assembly-CSharp/__JobReflectionRegistrationOutput__1221673671587648887.cs` 使用了 `[Unity.Jobs.DOTSCompilerGenerated]`，而 Collections 2.6.8 里该 attribute 是 `internal`。这个文件里 `CreateJobReflectionData` / `EarlyInit` 都是空方法，工程内也没有其他代码引用该类型；处理为删除该 `.cs` 与 `.meta`，让 Burst/Collections 在需要时重新生成。若重开后 Unity 又生成同样文件，说明仍需把导出脚本中的 generated 文件列入过滤规则，但目前没有证据表明它会自行重新出现。
+- `adb: failed to check server version: protocol fault ... Connection reset by peer` 是本机 Android SDK/adb server 与代理环境（`HTTP_PROXY` / `HTTPS_PROXY` 指向 `127.0.0.1:7897`）的问题，不是导出工程缺陷。不要为它改工程文件；需要时在终端 `adb kill-server` 后重试，或临时关闭代理/确认 adb server 正常。

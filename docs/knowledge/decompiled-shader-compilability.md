@@ -96,3 +96,11 @@ Local keyword BLIT_DECODE_HDR doesn't exist in the shader.
 ## 后续
 
 若要达到计划 §7.3 的完整验收标准，仍需要真正的平台程序到 HLSL 的语义转换，包括输入/输出语义、constant buffer、纹理采样、keywords 和 multi_compile 生成。这不是当前 fallback 能覆盖的范围。
+
+## ShaderExportMode=Dummy 会让全部 shader 变成单 Pass（2026-12-15）
+
+- 适用 Unity 版本：`6000.3.25f1`。
+- 用源码版 GUI（`dotnet run AssetRipper.GUI.Free`）重导出时，如果没把 `ShaderExportMode` 从默认的 `Dummy` 改回 `Decompile`，所有 shader 都会被写成 `//DummyShaderTextExporter` + 单个白色 Pass。
+- 后果：URP 按 Pass 索引调用的后处理会报 `RenderingCommandBuffer: shader Hidden/Universal Render Pipeline/Bloom: invalid pass index 1/2/3 in DrawProcedural`、`TemporalAA: invalid pass index 2`。这不是 shader 编译错误，而是 Pass 数量不匹配。
+- 2026-12-15 曾因此把 `exports/universal3dsample/1` 的 117 个 shader 全覆盖成 dummy。修复方式：用正确设置（`ShaderExportMode=Decompile`、`ScriptContentLevel=Level2`、`BundledAssetsExportMode=DirectExport`、`EnableStaticMeshSeparation=True`、`EnableAssetDeduplication=True`）重导到临时目录，只把 `.shader` 内容拷回当前工程，**保留当前 `.meta`**——每次导出的资产 GUID 都会重新生成，不能连 `.meta` 一起覆盖，否则场景/材质引用会断。
+- 验证：当前工程 117 个 shader 均不含 `DummyShaderTextExporter`；Bloom 7 个 Pass、TemporalAA 6 个 Pass，与包源码结构一致。

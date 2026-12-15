@@ -59,5 +59,21 @@ public record class PackageManifest([property: JsonPropertyName("dependencies")]
 		Dependencies.TryAdd("com.unity.modules.vr", "1.0.0");
 		Dependencies.TryAdd("com.unity.modules.wind", "1.0.0");
 		Dependencies.TryAdd("com.unity.modules.xr", "1.0.0");
+
+		// Built-in module set shipped with Unity 6. These packages exist in the editor's
+		// PackageManager/BuiltInPackages folder, but the list above predates them.
+		// Version-gated so older exports keep their previous manifest.
+		if (version.GreaterThanOrEquals(6000, 0))
+		{
+			Dependencies.TryAdd("com.unity.modules.accessibility", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.adaptiveperformance", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.amd", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.hierarchy", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.hierarchycore", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.nvidia", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.subsystems", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.uielementsnative", "1.0.0");
+			Dependencies.TryAdd("com.unity.modules.vectorgraphics", "1.0.0");
+		}
 	}
 }

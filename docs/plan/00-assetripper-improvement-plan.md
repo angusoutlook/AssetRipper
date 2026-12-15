@@ -1,10 +1,10 @@
 # AssetRipper 导出工程完善总 Plan
 
 - 记录日期：2026-12-12
-- 最近整理：2026-12-13
+- 最近整理：2026-12-15
 - 文档定位：**计划与状态总表**。只说明目标、优先级、当前状态和下一步；单个问题的证据与处理细节放在 `docs/knowledge/`，项目级通用规则放在 `docs/rule/`。
-- 当前源码状态：P0–P4 的源码能力已落地；`dotnet build AssetRipper.slnx --no-restore` 成功，`dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj` 当前为 **402/402 通过**。
-- 当前验收状态：P1–P4 的 Unity 端到端 fixture 验收仍未完成；不得仅凭源码实现和测试数字标记为完成。
+- 当前源码状态：P0–P4 的源码能力已落地；`dotnet build AssetRipper.slnx --no-restore` 成功，`dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj` 当前为 **418/418 通过**。
+- 当前验收状态：Unity 6.3 `universal3dsample` 导出工程经源码修复与产物级修补后已可打开，重开后未再出现功能性错误；P1–P4 的完整 fixture、截图与 baseline 对照仍未完成，不得标记为全部完成。详见 §6。
 
 ---
 
@@ -77,10 +77,10 @@
 
 ## 4. 下一步
 
-1. 做最终一次重导出，确认 P1/P2/P3/P4 的源码规则自动生效。
-2. 按 P4 保存导出目录、Console 日志、静态检查报告、截图。
-3. 对最终产物只执行 R-00 允许的产物级修补。
-4. 若在最终产物验证中发现新的通用规则，先写 knowledge，再判断是否抽象到 `docs/rule/`，最后才进源码。
+1. 在**不覆盖当前修补产物**的前提下做一次干净重导出，确认 P1/P2/P3/P4 的源码规则自动生效；重导前必须核对 `ShaderExportMode`、`ScriptContentLevel` 等设置，见 `docs/knowledge/decompiled-shader-compilability.md`。
+2. 按 P4 保存导出目录、Console 日志、静态检查报告、截图；配置差异先区分构建裁剪/平台有效值与导出器错误，见 `docs/knowledge/unity63-sample-export-recovery-session.md`。
+3. 对最终产物只执行 R-00 允许的产物级修补；script DLL → 包源码迁移必须同时迁 GUID 与 fileID。
+4. 若在最终产物验证中发现新的通用规则，先写 knowledge，再判断是否抽象到 `docs/rule/`，最后才进源码；新增源码规则必须有版本门控和测试。
 5. 在 P1–P4 的 Unity 端到端验收全部完成前，不把这些阶段标记为完成。
 
 ---
@@ -94,3 +94,14 @@
   - `docs/rule/R-00-source-fix-vs-export-product-patch.md`：源码通用修复 vs 产物手工修补的判定规则。
 - 知识点：
   - `docs/knowledge/`：每个文件对应一个具体问题、根因、处理或验证记录。
+
+---
+
+## 6. 2026-12-15 Unity 6.3 端到端恢复记录
+
+- 适用 Unity 版本：`6000.3.25f1`（URP/Core 17.3.0）。完整证据见 `docs/knowledge/unity63-sample-export-recovery-session.md`。
+- 源码通用修复（均已落地并有测试）：动态 TMP 图集占位纹理与 `.meta` 末尾换行、嵌套 managed reference 类型解析、MonoBehaviour 错误 message 诊断、Unity 6 内置模块 manifest。测试从 402/402 增至 418/418。
+- 产物级修补：script GUID + fileID 迁移、同名/asmdef 冲突 DLL 删除、renderer feature 空元素与 map 同步、VolumeComponent 字段初始化器、shader/compute shader 源码恢复、Cinemachine/Splines 包迁移、错误重导后 117 个 dummy shader 的恢复。
+- 配置对比结论：场景、Layers、URP Global Settings 映射正确；QualitySettings 4→2 是构建产物裁剪，不是导出缺陷；`apiCompatibilityLevel` 对 Standalone 的有效值与原工程一致。
+- 当前状态：重开后 Package Manager 解析全部新增模块，Editor.log 当前会话无功能性错误；27 个 VFX Graph compute shader 无源码、CS0169/CS0649、文件名不匹配和阴影图集提示仍为已知限制或噪声。
+- 本轮没有把 P1–P4 标记为完成：缺少完整 fixture 矩阵、截图与 baseline 对照；当前工程可打开只是一个 Unity 6.3 sample 的端到端证据。

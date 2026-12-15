@@ -465,13 +465,13 @@ IShader
 
 ---
 
-## 11. 当前实施状态（2026-12-13）
+## 11. 当前实施状态（2026-12-15）
 
 > 本节只记录计划状态。具体问题的现象、证据、处理方式和验证细节在 `docs/knowledge/`；源码通用修复与导出产物修补的归属按 `docs/rule/R-00-source-fix-vs-export-product-patch.md` 判定。
 
-- 当前源码验证：`dotnet build AssetRipper.slnx --no-restore` 成功；`dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj` 为 **402/402 通过**。
-- 历史日志中的 364、372、374、376、378、380、393、394、397 等测试数字都是各阶段快照，不再作为当前状态；当前统一以 402/402 为准。
-- 总体状态：P0–P4 的源码能力已落地；P1–P4 的 Unity 端到端 fixture 验收仍未完成，不能标记为全部完成。
+- 当前源码验证：`dotnet build AssetRipper.slnx --no-restore` 成功；`dotnet test Source/AssetRipper.Tests/AssetRipper.Tests.csproj` 为 **418/418 通过**。
+- 历史日志中的 364、372、374、376、378、380、393、394、397、402 等测试数字都是各阶段快照，不再作为当前状态；当前统一以 418/418 为准。
+- 总体状态：P0–P4 的源码能力已落地；Unity 6.3 `universal3dsample` 导出工程经源码修复与产物级修补后可打开，但 P1–P4 的完整 Unity 端到端 fixture 验收仍未完成，不能标记为全部完成。
 
 ## 11.1 三项 Premium 功能状态
 
@@ -486,8 +486,8 @@ IShader
 | 阶段 | 当前源码状态 | 当前验收状态 | 导航 |
 |---|---|---|---|
 | P0 文档与决策固化 | knowledge / plan / rule 三类文档已拆分；R-00 已抽象为归属规则 | 持续执行：新发现需及时写 knowledge 并按 R-00 判断是否进源码 | `docs/plan/00-assetripper-improvement-plan.md`、`docs/rule/R-00-source-fix-vs-export-product-patch.md` |
-| P1 Shader Decompile v2 | profile/classifier/templates、材质重定向、atlas 导入规范化已实现 | 未完成：最终重导出稳定性、Unity `Shader error=0`、TMP/UI/Fog/Water 免手工修补 | `docs/knowledge/decompiled-shader-compilability.md`、`docs/knowledge/custom-shader-fallback-restoration.md`、`docs/knowledge/tmp-bitmap-font-and-atlas.md`、`docs/knowledge/uigui-white-stencil.md`、`docs/knowledge/fog-fullscreen-overlay.md`、`docs/knowledge/title-water-rendertexture.md` |
-| P2 官方 DLL / Package 自动迁移 | manifest、1991 项 script GUID 映射、可迁移 DLL 写出过滤、分类报告已实现 | 未完成：最终重导出后的 Plugins/GUID/asmdef 残留和 Player-only warning 检查 | `docs/knowledge/unity-package-dll-migration.md`、`docs/knowledge/urp-fullscreen-pass-destroy-edit-mode.md`、`docs/knowledge/input-system-player-dll-editor-update-type.md`、`docs/knowledge/urp-core-script-guid-migration.md` |
+| P1 Shader Decompile v2 | profile/classifier/templates、材质重定向、atlas 导入规范化已实现；2026-12-15 增加动态 TMP atlas 占位与 meta 换行修复 | Unity 6.3 sample 的 117 个 shader 已用 `Decompile` 恢复，dummy 覆盖问题有操作规则；仍未完成最终重导出稳定性、`Shader error=0`、TMP/UI/Fog/Water 免手工修补 | `docs/knowledge/decompiled-shader-compilability.md`、`docs/knowledge/custom-shader-fallback-restoration.md`、`docs/knowledge/tmp-bitmap-font-and-atlas.md`、`docs/knowledge/uigui-white-stencil.md`、`docs/knowledge/fog-fullscreen-overlay.md`、`docs/knowledge/title-water-rendertexture.md` |
+| P2 官方 DLL / Package 自动迁移 | manifest、1991 项 script GUID 映射、可迁移 DLL 写出过滤、分类报告已实现；2026-12-15 增加 Unity 6 内置模块版本门控 | Unity 6.3 sample 的 URP/Core 残留、Cinemachine 3.1.6 / Splines 2.9.1 已按包源码迁移并删除 dummy DLL；仍未完成跨版本 fixture 的 Plugins/GUID/asmdef 残留和 Player-only warning 检查 | `docs/knowledge/unity-package-dll-migration.md`、`docs/knowledge/urp-fullscreen-pass-destroy-edit-mode.md`、`docs/knowledge/input-system-player-dll-editor-update-type.md`、`docs/knowledge/urp-core-script-guid-migration.md`、`docs/knowledge/unity6-built-in-module-manifest.md` |
 | P3 运行时兼容与 patch 管理 | registry/scanner/report 已实现；只扫描和报告，不自动改写 | 未完成：Unity 内 patch 前后行为与 Console diff | `docs/knowledge/native-plugins-and-streaming-assets.md`、`docs/knowledge/fmod-settings-platform-bank-path.md`、`docs/knowledge/mirror-weaver-cs0507.md`、`docs/knowledge/readonly-struct-object-initializer-cs0191.md`、`docs/knowledge/unitask-onparticleupdatejobscheduled.md`、`docs/knowledge/steam-relaunch-dialog-in-editor.md` |
 | P4 回归 fixture 与自动验收 | `ExportValidator`、`ConsoleErrorClassifier`、`ExportFixtureRegistry`、报告输出已实现 | 未完成：真实 fixture 导出、Console、截图与视觉对照 | `docs/plan/00-assetripper-improvement-plan.md` |
 
@@ -495,8 +495,10 @@ IShader
 
 以下项目是当前导出产物的一次性修补，不视为 AssetRipper 源码完成；重新导出后按 knowledge 重新应用，并按 R-00 评估是否可泛化：
 
-- 脚本生成：CS0507、CS0191；CS0436 为已知非致命 warning，不修改。
-- 官方包与程序集：manifest 包依赖、冲突 Player DLL 删除、script GUID 迁移。
+- 脚本生成：CS0507、CS0191、DOTSCompilerGeneratedAttribute；CS0436 与 CS0169/CS0649 为已知非致命 warning，不修改。
+- 官方包与程序集：manifest 包依赖、冲突 Player DLL 删除、script GUID + fileID 迁移、Cinemachine/Splines 包迁移、Unity 6 内置模块补入。
+- 运行时资产：renderer feature 空元素与 map 同步、反编译 VolumeComponent 字段初始化器、动态 TMP atlas 占位图 meta。
+- Shader / ComputeShader：dummy shader 覆盖后以 `Decompile` 重导并只拷回 `.shader`；8 个包自带 compute shader 从 PackageCache 恢复源码，27 个 VFX Graph 生成项不可恢复。
 - 原生与运行时：native plugins、StreamingAssets、FMOD 设置与 bank 路径、Steam 重启调用、UniTask 粒子回调。
 - 画面语义：TMP bitmap shader 与 atlas 导入、UIWhite stencil、Fog、Title Water、材质 shader 重映射、WaterReflection 处理。
 
@@ -505,8 +507,8 @@ IShader
 1. 在装有 Windows standalone build module 的 Unity 上构建 DX12 fixture，补 DXIL 端到端验证。
 2. 补真实 DX9 fixture，验证 `TryExportDx9` 端到端结果。
 3. 把导出的 Unity 工程重新导入 Unity 2022.3，做 ShaderLab 编译验收。
-4. 做最终一次重导出，验证 P1/P2/P3/P4 的源码规则自动生效，并保存两次导出稳定性对照。
-5. 完成 P2 的 Plugins/旧 GUID/asmdef 残留检查与 Player-only warning 检查。
+4. 在不覆盖当前修补产物的位置做最终一次重导出：先核对 `ShaderExportMode=Decompile` 等设置，验证 P1/P2/P3/P4 的源码规则自动生效，并保存两次导出稳定性对照。
+5. 完成 P2 的 Plugins/旧 GUID + fileID/asmdef 残留检查与 Player-only warning 检查；配置差异先按 `docs/knowledge/unity63-sample-export-recovery-session.md` 区分构建裁剪与导出器错误。
 6. 完成 P3 的 Unity patch 前后行为与 Console diff。
 7. 完成 P4 的版本矩阵 fixture、报告、截图和 baseline 对照。
 

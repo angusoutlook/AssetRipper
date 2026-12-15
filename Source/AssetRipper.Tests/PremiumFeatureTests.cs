@@ -1,13 +1,21 @@
+using AsmResolver.DotNet;
+using AsmResolver.PE.DotNet.Metadata.Tables;
+using AssetRipper.Export.Configuration;
+using AssetRipper.Import.Structure.Assembly;
+using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.Export.Modules.Shaders.Handlers;
 using AssetRipper.Export.UnityProjects.Deduplication;
 using AssetRipper.Export.UnityProjects.Project;
 using AssetRipper.Export.UnityProjects.Shaders;
 using AssetRipper.Processing;
+using AssetRipper.IO.Files;
 using AssetRipper.Processing.Configuration;
 using AssetRipper.Primitives;
 using AssetRipper.SourceGenerated.Extensions;
 using AssetRipper.SourceGenerated.Extensions.Enums.Shader.SerializedShader;
+using AssetRipper.SerializationLogic;
 using AssetRipper.SourceGenerated.Subclasses.StaticBatchInfo;
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 
@@ -475,6 +483,115 @@ public class PremiumFeatureTests
 	}
 
 	[Test]
+	public async Task DynamicTmpAtlasReferenceIsParsedOnlyForDynamicFontAssets()
+	{
+		const string guid = "ef41ea5a63f9459488cb61b4cd23957e";
+		string dynamicFont = $"m_AtlasPopulationMode: 1\n  m_AtlasWidth: 512\n  m_AtlasHeight: 512\n  m_AtlasTextures:\n  - {{fileID: 2800000, guid: {guid}, type: 3}}\n  m_AtlasTextureIndex: 0\n";
+		string staticFont = dynamicFont.Replace("m_AtlasPopulationMode: 1", "m_AtlasPopulationMode: 0", StringComparison.Ordinal);
+
+		await Assert.That(FontAtlasImportPostExporter.TryParseDynamicAtlasReferences(dynamicFont, out IReadOnlyList<FontAtlasImportPostExporter.DynamicAtlasReference> references)).IsTrue();
+		await Assert.That(references.Count).IsEqualTo(1);
+		await Assert.That(references[0].Guid).IsEqualTo(guid);
+		await Assert.That(references[0].Width).IsEqualTo(512);
+		await Assert.That(references[0].Height).IsEqualTo(512);
+		await Assert.That(FontAtlasImportPostExporter.TryParseDynamicAtlasReferences(staticFont, out _)).IsFalse();
+	}
+
+	[Test]
+	public async Task MissingDynamicTmpAtlasGetsBlankPlaceholderWithExpectedGuid()
+	{
+		const string guid = "ef41ea5a63f9459488cb61b4cd23957e";
+		string fontYaml = $"m_AtlasPopulationMode: 1\n  m_AtlasWidth: 512\n  m_AtlasHeight: 512\n  m_AtlasTextures:\n  - {{fileID: 2800000, guid: {guid}, type: 3}}\n  m_AtlasTextureIndex: 0\n";
+		VirtualFileSystem fileSystem = new();
+		FullConfiguration settings = new();
+		settings.ExportRootPath = "/output";
+		string fontDirectory = fileSystem.Path.Join(settings.ProjectRootPath, "Assets", "Resources", "fontsandmaterials");
+		fileSystem.Directory.Create(fontDirectory);
+		string fontPath = fileSystem.Path.Join(fontDirectory, "Fallback.asset");
+		fileSystem.File.WriteAllText(fontPath, fontYaml);
+		await Assert.That(fileSystem.File.Exists(fontPath)).IsTrue();
+		await Assert.That(FontAtlasImportPostExporter.TryParseDynamicAtlasReferences(fileSystem.File.ReadAllText(fontPath), out IReadOnlyList<FontAtlasImportPostExporter.DynamicAtlasReference> parsed)).IsTrue();
+		await Assert.That(parsed.Count).IsEqualTo(1);
+
+		string assetsDirectory = fileSystem.Path.Join(settings.ProjectRootPath, "Assets");
+		await Assert.That(fileSystem.Directory.Exists(assetsDirectory)).IsTrue();
+		await Assert.That(fileSystem.Directory.EnumerateFiles(assetsDirectory, "*.asset", SearchOption.AllDirectories).Count()).IsEqualTo(1);
+
+		// gameData is not consumed by this post-exporter.
+		new FontAtlasImportPostExporter().DoPostExport(null!, settings, fileSystem);
+
+		string reportPath = fileSystem.Path.Join(settings.AuxiliaryFilesPath, "font-atlas-import-report.txt");
+		await Assert.That(fileSystem.File.Exists(reportPath)).IsTrue();
+		string pngPath = fileSystem.Path.Join(fontDirectory, $"TMP Dynamic Atlas {guid[..8]}.png");
+		await Assert.That(fileSystem.File.Exists(pngPath)).IsTrue();
+		byte[] png = fileSystem.File.ReadAllBytes(pngPath);
+		await Assert.That(png.Length).IsGreaterThan(24);
+		await Assert.That(png[0]).IsEqualTo((byte)0x89);
+		await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(16, 4))).IsEqualTo(512u);
+		await Assert.That(BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(20, 4))).IsEqualTo(512u);
+
+		string meta = fileSystem.File.ReadAllText(pngPath + ".meta");
+		await Assert.That(meta).Contains($"guid: {guid}", StringComparison.Ordinal);
+		await Assert.That(meta).Contains("textureFormat: 1", StringComparison.Ordinal);
+		await Assert.That(meta).Contains("isReadable: 1", StringComparison.Ordinal);
+		await Assert.That(meta).Contains("maxTextureSize: 512", StringComparison.Ordinal);
+		await Assert.That(meta.EndsWith('\n')).IsTrue();
+		string report = fileSystem.File.ReadAllText(fileSystem.Path.Join(settings.AuxiliaryFilesPath, "font-atlas-import-report.txt"));
+		await Assert.That(report).Contains("Dynamic TMP atlas placeholders created: 1", StringComparison.Ordinal);
+	}
+
+	[Test]
+	public async Task ExistingAtlasMetaIsNotReplacedByPlaceholder()
+	{
+		const string guid = "22222222222222222222222222222222";
+		string fontYaml = $"m_AtlasPopulationMode: 1\n  m_AtlasWidth: 256\n  m_AtlasHeight: 256\n  m_AtlasTextures:\n  - {{fileID: 2800000, guid: {guid}, type: 3}}\n  m_AtlasTextureIndex: 0\n";
+		VirtualFileSystem fileSystem = new();
+		FullConfiguration settings = new();
+		settings.ExportRootPath = "/output";
+		string fontDirectory = fileSystem.Path.Join(settings.ProjectRootPath, "Assets", "Fonts");
+		fileSystem.Directory.Create(fontDirectory);
+		fileSystem.File.WriteAllText(fileSystem.Path.Join(fontDirectory, "Dynamic.asset"), fontYaml);
+		string textureDirectory = fileSystem.Path.Join(settings.ProjectRootPath, "Assets", "Textures");
+		fileSystem.Directory.Create(textureDirectory);
+		fileSystem.File.WriteAllText(fileSystem.Path.Join(textureDirectory, "Atlas.png.meta"), $"fileFormatVersion: 2\nguid: {guid}\nTextureImporter:\n  sRGBTexture: 0\n");
+
+		new FontAtlasImportPostExporter().DoPostExport(null!, settings, fileSystem);
+
+		string[] created = fileSystem.Directory.EnumerateFiles(settings.ProjectRootPath, "*.png", SearchOption.AllDirectories)
+			.Where(path => fileSystem.Path.GetFileName(path).StartsWith("TMP Dynamic Atlas", StringComparison.Ordinal)).ToArray();
+		await Assert.That(created.Length).IsEqualTo(0);
+	}
+
+	[Test]
+	public async Task NestedManagedReferenceTypeIsResolvedBySlashOrPlusName()
+	{
+		using MonoManager manager = new(_ => { });
+		AssemblyDefinition assembly = new("TestAssembly", new Version(1, 0, 0, 0));
+		ModuleDefinition module = new("TestAssembly.dll");
+		assembly.Modules.Add(module);
+		TypeDefinition outer = new("TestNs", "Outer", TypeAttributes.Public);
+		module.TopLevelTypes.Add(outer);
+		outer.NestedTypes.Add(new TypeDefinition("", "Inner", TypeAttributes.NestedPublic));
+		MemoryStream stream = new();
+		module.Write(stream);
+		stream.Position = 0;
+		manager.Read(stream, "TestAssembly.dll");
+
+		ScriptIdentifier slash = new("TestAssembly", "TestNs", "Outer/Inner");
+		ScriptIdentifier plus = new("TestAssembly", "TestNs", "Outer+Inner");
+		ScriptIdentifier fullName = new("TestAssembly", "", "TestNs.Outer/Inner");
+
+		await Assert.That(manager.TryGetSerializableType(slash, UnityVersion.V_2022, out SerializableType? slashType, out string? slashFailure)).IsTrue();
+		await Assert.That(manager.TryGetSerializableType(plus, UnityVersion.V_2022, out SerializableType? plusType, out string? plusFailure)).IsTrue();
+		await Assert.That(manager.TryGetSerializableType(fullName, UnityVersion.V_2022, out SerializableType? fullNameType, out string? fullNameFailure)).IsTrue();
+		await Assert.That(slashType!.FullName).IsEqualTo(plusType!.FullName);
+		await Assert.That(slashType.FullName).IsEqualTo(fullNameType!.FullName);
+		await Assert.That(slashFailure).IsNull();
+		await Assert.That(plusFailure).IsNull();
+		await Assert.That(fullNameFailure).IsNull();
+	}
+
+	[Test]
 	public async Task ProfileRedirectsShaderGraphSpritesToUrpPackageShaders()
 	{
 		UnityVersionProfile urp = UnityVersionProfile.Create(new UnityVersion(2022, 3), RenderPipelineKind.URP);
@@ -511,6 +628,61 @@ public class PremiumFeatureTests
 
 		await Assert.That(urp.HasPackage("com.unity.render-pipelines.universal")).IsTrue();
 		await Assert.That(builtIn.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+	}
+
+	[Test]
+	public async Task Unity63UrpProfileEnablesOfficialPackageMigration()
+	{
+		UnityVersionProfile urp = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.URP);
+
+		await Assert.That(urp.HasPackage("com.unity.render-pipelines.universal")).IsTrue();
+		await Assert.That(urp.PackageSet["com.unity.render-pipelines.universal"]).IsEqualTo("17.3.0");
+		await Assert.That(OfficialPackageMigration.IsMigratable("Unity.RenderPipelines.Universal.Runtime")).IsTrue();
+		await Assert.That(OfficialPackageMigration.TryGetScriptGuid(
+			"Unity.RenderPipelines.Universal.Runtime",
+			"UnityEngine.Rendering.Universal",
+			"UniversalRenderPipelineAsset",
+			out UnityGuid guid)).IsTrue();
+		await Assert.That(guid.ToString()).IsEqualTo("bf2edee5c58d82540a51f03df9d42094");
+	}
+
+	[Test]
+	public async Task Unity63UrpProfileDoesNotInheritUnverifiedShaderValues()
+	{
+		UnityVersionProfile urp = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.URP);
+
+		await Assert.That(urp.ShaderCapabilities).IsEmpty();
+		await Assert.That(urp.KnownPatches).IsEmpty();
+		await Assert.That(urp.TryGetShaderRedirect("Universal Render Pipeline/2D/Sprite-Unlit-Default", out _)).IsFalse();
+	}
+
+	[Test]
+	public async Task Unity63ProfileIsDisabledForBuiltInAndUnverifiedVersions()
+	{
+		UnityVersionProfile builtIn = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.BuiltIn);
+		UnityVersionProfile unknownPipeline = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.Unknown);
+		UnityVersionProfile unity60Urp = UnityVersionProfile.Create(new UnityVersion(6000, 0), RenderPipelineKind.URP);
+		UnityVersionProfile unity61Urp = UnityVersionProfile.Create(new UnityVersion(6000, 1), RenderPipelineKind.URP);
+		UnityVersionProfile unity62Urp = UnityVersionProfile.Create(new UnityVersion(6000, 2), RenderPipelineKind.URP);
+		UnityVersionProfile unity64Urp = UnityVersionProfile.Create(new UnityVersion(6000, 4), RenderPipelineKind.URP);
+
+		await Assert.That(builtIn.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+		await Assert.That(unknownPipeline.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+		await Assert.That(unity60Urp.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+		await Assert.That(unity61Urp.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+		await Assert.That(unity62Urp.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+		await Assert.That(unity64Urp.HasPackage("com.unity.render-pipelines.universal")).IsFalse();
+	}
+
+	[Test]
+	public async Task Baseline2022ProfileIsUnchanged()
+	{
+		UnityVersionProfile baseline = UnityVersionProfile.Create(new UnityVersion(2022, 3), RenderPipelineKind.URP);
+
+		await Assert.That(baseline.HasPackage("com.unity.render-pipelines.universal")).IsTrue();
+		await Assert.That(baseline.PackageSet["com.unity.render-pipelines.universal"]).IsEqualTo("14.0.12");
+		await Assert.That(baseline.ShaderCapabilities).Contains("TMPBitmapRGBA");
+		await Assert.That(baseline.TryGetShaderRedirect("Universal Render Pipeline/2D/Sprite-Unlit-Default", out _)).IsTrue();
 	}
 
 	[Test]
@@ -556,6 +728,21 @@ public class PremiumFeatureTests
 		await Assert.That(manifest.Dependencies["com.unity.render-pipelines.universal"]).IsEqualTo("14.0.12");
 		await Assert.That(manifest.Dependencies["com.unity.textmeshpro"]).IsEqualTo("3.0.9");
 		await Assert.That(manifest.Dependencies["com.unity.modules.ui"]).IsEqualTo("1.0.0");
+	}
+
+	[Test]
+	public async Task PackageManifestIncludesUnity6BuiltInModulesOnlyForUnity6()
+	{
+		PackageManifest unity6 = TestPackageManifestPostExporter.CreateManifestForTest(new UnityVersion(6000, 3), RenderPipelineKind.URP);
+		PackageManifest unity2022 = TestPackageManifestPostExporter.CreateManifestForTest(new UnityVersion(2022, 3), RenderPipelineKind.URP);
+
+		string[] modules = ["accessibility", "adaptiveperformance", "amd", "hierarchy", "hierarchycore", "nvidia", "subsystems", "uielementsnative", "vectorgraphics"];
+		foreach (string module in modules)
+		{
+			string name = $"com.unity.modules.{module}";
+			await Assert.That(unity6.Dependencies[name]).IsEqualTo("1.0.0");
+			await Assert.That(unity2022.Dependencies.ContainsKey(name)).IsFalse();
+		}
 	}
 
 	[Test]
