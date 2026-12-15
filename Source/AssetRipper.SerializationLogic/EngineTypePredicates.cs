@@ -16,6 +16,9 @@ internal static class EngineTypePredicates
 		"Color",
 		"Color32",
 		"LayerMask",
+		// Unity 2022.2+ RenderingLayerMask has a private m_Bits field without
+		// [SerializeField]; like LayerMask it relies on engine struct handling.
+		"RenderingLayerMask",
 		"Bounds",
 		"BoundsInt",
 		"Vector3Int",
@@ -49,6 +52,10 @@ internal static class EngineTypePredicates
 		"UnityEngine.Matrix4x4",
 		"UnityEngine.Rendering.SphericalHarmonicsL2",
 		"UnityEngine.PropertyName",
+		// Unity 2022.2+ introduced RenderingLayerMask (serializes a single uint m_Bits)
+		// as a replacement for LayerMask in URP. It is a value type with no
+		// [Serializable] attribute, so it needs the same engine-struct handling.
+		"UnityEngine.RenderingLayerMask",
 	];
 
 	public static bool IsSerializableUnityClass(TypeSignature type, RuntimeContext? runtimeContext)

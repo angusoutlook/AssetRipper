@@ -41,6 +41,43 @@ public sealed class UnityVersionProfile
 		["Universal Render Pipeline/Particles/Unlit"] = new("0406db5a14f94604a8c57ccfbc9f3b46", 4800000),
 	};
 
+	private static readonly Dictionary<string, string> BaselineUrpPackageSet = new(StringComparer.OrdinalIgnoreCase)
+	{
+		["com.unity.render-pipelines.universal"] = "14.0.12",
+		["com.unity.inputsystem"] = "1.7.0",
+		["com.unity.textmeshpro"] = "3.0.9",
+		["com.unity.ugui"] = "1.0.0",
+		["com.unity.timeline"] = "1.7.7",
+		["com.unity.visualeffectgraph"] = "14.0.12",
+		["com.unity.2d.animation"] = "9.2.0",
+		["com.unity.2d.common"] = "8.1.0",
+		["com.unity.2d.spriteshape"] = "9.1.0",
+		["com.unity.ai.navigation"] = "1.1.6",
+		["com.unity.collections"] = "2.6.8",
+		["com.unity.memoryprofiler"] = "1.1.6",
+		["com.unity.profiling.core"] = "1.0.2",
+		["com.unity.visualscripting"] = "1.9.4",
+	};
+
+	/// <summary>
+	/// Unity 6.3 URP package set verified against the 6000.3.25f1 URP sample project.
+	/// Only the package identity and versions are verified here; shader capabilities,
+	/// known patches, and shader redirects remain empty because the 2022.3 values
+	/// have not been validated for Unity 6.3.
+	/// </summary>
+	private static readonly Dictionary<string, string> Unity63UrpPackageSet = new(StringComparer.OrdinalIgnoreCase)
+	{
+		["com.unity.render-pipelines.universal"] = "17.3.0",
+		["com.unity.render-pipelines.universal-config"] = "17.0.3",
+		["com.unity.inputsystem"] = "1.20.0",
+		["com.unity.ugui"] = "2.0.0",
+		["com.unity.timeline"] = "1.8.13",
+		["com.unity.visualeffectgraph"] = "17.3.0",
+		["com.unity.collections"] = "2.6.8",
+		["com.unity.memoryprofiler"] = "1.1.12",
+		["com.unity.profiling.core"] = "1.0.3",
+	};
+
 	public UnityVersionProfile(
 		UnityVersion version,
 		RenderPipelineKind renderPipeline,
@@ -96,26 +133,20 @@ public sealed class UnityVersionProfile
 			return new UnityVersionProfile(
 				version,
 				renderPipeline,
-				new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-				{
-					["com.unity.render-pipelines.universal"] = "14.0.12",
-					["com.unity.inputsystem"] = "1.7.0",
-					["com.unity.textmeshpro"] = "3.0.9",
-					["com.unity.ugui"] = "1.0.0",
-					["com.unity.timeline"] = "1.7.7",
-					["com.unity.visualeffectgraph"] = "14.0.12",
-					["com.unity.2d.animation"] = "9.2.0",
-					["com.unity.2d.common"] = "8.1.0",
-					["com.unity.2d.spriteshape"] = "9.1.0",
-					["com.unity.ai.navigation"] = "1.1.6",
-					["com.unity.collections"] = "2.6.8",
-					["com.unity.memoryprofiler"] = "1.1.6",
-					["com.unity.profiling.core"] = "1.0.2",
-					["com.unity.visualscripting"] = "1.9.4",
-				},
+				BaselineUrpPackageSet,
 				BaselineShaderCapabilities,
 				BaselineKnownPatches,
 				BaselinePackageShaderRedirects);
+		}
+
+		if (version.Major == 6000 && version.Minor == 3 && renderPipeline is RenderPipelineKind.URP)
+		{
+			return new UnityVersionProfile(
+				version,
+				renderPipeline,
+				Unity63UrpPackageSet,
+				Array.Empty<string>(),
+				Array.Empty<string>());
 		}
 
 		return new UnityVersionProfile(

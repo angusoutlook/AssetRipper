@@ -35,3 +35,5 @@ docs/plan/fixtures/**/*.log
 docs/plan/fixtures/**/export-*/
 
 /shader-verify-final.log
+
+/sample/**

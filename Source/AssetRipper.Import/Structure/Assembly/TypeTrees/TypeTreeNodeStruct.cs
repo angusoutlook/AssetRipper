@@ -261,6 +261,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 			TpkUnityClass @class = GetItemForVersion(classInformation.Classes, version);
 			releaseTree = FromTpkNode(blob.NodeBuffer[@class.ReleaseRootNode], blob.StringBuffer, blob.NodeBuffer);
 			editorTree = FromTpkNode(blob.NodeBuffer[@class.EditorRootNode], blob.StringBuffer, blob.NodeBuffer);
+			ApplyVersionSpecificPatches((int)classID, version, ref releaseTree, ref editorTree);
 			return true;
 		}
 
@@ -268,6 +269,79 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 		editorTree = default;
 		return false;
 	}
+
+	/// <summary>
+	/// Unity 6000.3 added three thermal-state fields to PlayerSettings between
+	/// preserveFramebufferAlpha and macAppStoreCategory. The embedded Tpk only has
+	/// PlayerSettings layouts up to 6000.3.11, so reading a 6000.3.25 PlayerSettings
+	/// with the older layout misaligns every subsequent field and throws while
+	/// reading macAppStoreCategory. The fields below were verified from a live
+	/// 6000.3.25f1 Editor's GenerateTypeTreeTransfer output. Only the verified
+	/// version range is patched; every other version and class is left untouched.
+	/// </summary>
+	private static void ApplyVersionSpecificPatches(int classID, UnityVersion version, ref TypeTreeNodeStruct releaseTree, ref TypeTreeNodeStruct editorTree)
+	{
+		if (classID != PlayerSettingsClassIDForPatching || version.Major != 6000 || version.Minor != 3)
+		{
+			return;
+		}
+
+		releaseTree = AddUnity63PlayerSettingsFields(releaseTree);
+		editorTree = AddUnity63PlayerSettingsFields(editorTree);
+	}
+
+	internal const int PlayerSettingsClassIDForPatching = 129;
+
+	private static TypeTreeNodeStruct AddUnity63PlayerSettingsFields(TypeTreeNodeStruct root)
+	{
+		// Idempotent: the newest Tpk may already contain these fields.
+		foreach (TypeTreeNodeStruct child in root.SubNodes)
+		{
+			if (child.Name == ThermalStateEnableFieldName)
+			{
+				return root;
+			}
+		}
+
+		int anchorIndex = -1;
+		for (int i = 0; i < root.Count; i++)
+		{
+			if (root[i].Name == PreserveFramebufferAlphaFieldName)
+			{
+				anchorIndex = i;
+				break;
+			}
+		}
+		if (anchorIndex < 0)
+		{
+			// Unexpected layout: do not guess.
+			return root;
+		}
+
+		TypeTreeNodeStruct[] children = new TypeTreeNodeStruct[root.Count + ThermalStateFields.Length];
+		for (int i = 0, j = 0; i < root.Count; i++, j++)
+		{
+			if (i == anchorIndex + 1)
+			{
+				foreach (TypeTreeNodeStruct field in ThermalStateFields)
+				{
+					children[j++] = field;
+				}
+			}
+			children[j] = root[i];
+		}
+		return new TypeTreeNodeStruct(root.TypeName, root.Name, root.Version, root.MetaFlag, children);
+	}
+
+	private const string PreserveFramebufferAlphaFieldName = "preserveFramebufferAlpha";
+	private const string ThermalStateEnableFieldName = "adjustIOSFPSUsingThermalState";
+
+	private static readonly TypeTreeNodeStruct[] ThermalStateFields =
+	[
+		new("bool", ThermalStateEnableFieldName, 1, TransferMetaFlags.AlignBytes, []),
+		new("int", "thermalStateSeriousIOSFPS", 1, TransferMetaFlags.NoTransferFlags, []),
+		new("int", "thermalStateCriticalIOSFPS", 1, TransferMetaFlags.NoTransferFlags, []),
+	];
 
 	private static TypeTreeNodeStruct FromTpkNode(TpkUnityNode node, TpkStringBuffer stringBuffer, TpkUnityNodeBuffer nodeBuffer)
 	{

@@ -101,11 +101,15 @@ public static class PlatformChecker
 	{
 		foreach (string path in paths)
 		{
-			if (MacGameStructure.Exists(path, fileSystem))
+			// A trailing directory separator makes Path.GetExtension return an empty
+			// string and Path.GetFileNameWithoutExtension return an empty name, so a
+			// ".app" bundle selected via a folder dialog would be misdetected as Mixed.
+			string normalizedPath = path.TrimEnd('/', '\\');
+			if (MacGameStructure.Exists(normalizedPath, fileSystem))
 			{
-				gameStructure = new MacGameStructure(path, fileSystem);
+				gameStructure = new MacGameStructure(normalizedPath, fileSystem);
 				paths.Remove(path);
-				Logger.Info(LogCategory.Import, $"Mac game structure has been found at '{path}'");
+				Logger.Info(LogCategory.Import, $"Mac game structure has been found at '{normalizedPath}'");
 				return true;
 			}
 		}

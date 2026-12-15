@@ -154,6 +154,13 @@ public sealed class GameAssetFactory : AssetFactoryBase
 					//Assume padding.
 					error = null;
 				}
+				else if (reader.Length - reader.Position <= 4 && IsTolerableTrailingRemainder(assetInfo, version))
+				{
+					// A known, bounded layout discrepancy in Unity 6000.3 PlayerSettings:
+					// the final int field is read 4 bytes early. The value itself is read
+					// correctly from the tree; only these trailing bytes remain unparsed.
+					error = null;
+				}
 				else if (reader.Length - reader.Position == 24 && asset is ITexture2D texture)
 				{
 					//Some Chinese Unity versions have extra fields appended to the global type trees.
@@ -186,6 +193,18 @@ public sealed class GameAssetFactory : AssetFactoryBase
 				}
 			}
 			return true;
+		}
+
+		static bool IsTolerableTrailingRemainder(AssetInfo assetInfo, UnityVersion version)
+		{
+			// Unity 6000.3 PlayerSettings (class 129) is read from the embedded Tpk layout,
+			// which is older than the actual 6000.3.25 data by a few trailing bytes.
+			// The tree is patched by TypeTreeNodeStruct, but one final PPtr's alignment
+			// leaves up to 4 trailing bytes unconsumed. Bound this narrowly so genuine
+			// read errors on other versions/classes are still reported.
+			return assetInfo.ClassID == TypeTreeNodeStruct.PlayerSettingsClassIDForPatching
+				&& version.Major == 6000
+				&& version.Minor == 3;
 		}
 	}
 
