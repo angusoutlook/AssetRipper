@@ -1,0 +1,71 @@
+Runtime compatibility report
+
+Known patches (6):
+  [MirrorWeaverCS0507]
+    target: Assets/Scripts/**/*.cs
+    source: docs/knowledge/mirror-weaver-cs0507.md
+    reason: Mirror Weaver injects public virtual SyncVars methods into Player IL; ILSpy emits public override, which conflicts with Mirror's protected base methods.
+    replay: Replace `public override void SerializeSyncVars/DeserializeSyncVars` with `protected override` in exported scripts.
+    undo: Restore the original decompiled script files or re-export.
+    lost on re-export: True
+  [ReadOnlyStructCS0191]
+    target: Assets/Scripts/**/*.cs
+    source: docs/knowledge/readonly-struct-object-initializer-cs0191.md
+    reason: ILSpy emits an object initializer for IL that writes readonly struct fields after construction.
+    replay: Replace `new <ReadOnlyStruct> { ... }` with a constructor call whose parameter order matches the field assignments.
+    undo: Restore the original generated script or re-export.
+    lost on re-export: True
+  [UniTaskParticleCallback]
+    target: UniTask.dll
+    source: docs/knowledge/unitask-onparticleupdatejobscheduled.md
+    reason: Unity expects a parameterless OnParticleUpdateJobScheduled message, but UniTask has a method with ParticleSystemJobData.
+    replay: Rename the parameterized method and add a parameterless IL entry point that calls it.
+    undo: Restore the original DLL from AuxiliaryFiles/GameAssemblies.
+    lost on re-export: True
+  [SteamRestartAppIfNecessary]
+    target: Heathen.Steamworks.dll / Assets/Scripts/Assembly-CSharp/SteamManager.cs
+    source: docs/knowledge/steam-relaunch-dialog-in-editor.md
+    reason: Steam interprets RestartAppIfNecessary in Editor as a request to relaunch the game.
+    replay: Patch the IL call to return false and guard the decompiled C# call with `#if !UNITY_EDITOR`.
+    undo: Restore the original DLL and script or re-export.
+    lost on re-export: True
+  [FmodPlatformSettings]
+    target: FMODUnity.dll / FMODStudioSettings.asset
+    source: docs/knowledge/fmod-settings-platform-bank-path.md
+    reason: AssetRipper splits FMOD settings and platform sub-assets, breaking Resources.Load and Platform list population.
+    replay: Restore the main settings file name and patch PopulatePlatformsFromAsset to return without clearing deserialized platforms.
+    undo: Restore the original DLL and asset file names or re-export.
+    lost on re-export: True
+  [NativePluginsAndStreamingAssets]
+    target: Assets/Plugins / Assets/StreamingAssets
+    source: docs/knowledge/native-plugins-and-streaming-assets.md
+    reason: AssetRipper does not copy native plugins; StreamingAssets are copied only when settings and platform paths allow it.
+    replay: Copy required native bundles/dylibs from the original game; check StreamingAssetsMode and platform path before copying StreamingAssets manually.
+    undo: Delete the copied files if a clean export is required.
+    lost on re-export: True
+
+Detected decompiler/runtime patterns (0):
+
+FMOD bank path values (0):
+
+TMP font assets missing underline glyph mapping (1):
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Resources/fontsandmaterials/LiberationSansSDF-Fallback.asset
+
+Native imports without matching plugin name (0):
+
+Assets/Plugins discovered files (12):
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/System.Runtime.CompilerServices.Unsafe.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.Cinemachine.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.InternalAPIEngineBridge.004.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.RenderPipelines.Core.Runtime.Shared.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.RenderPipelines.GPUDriven.Runtime.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.RenderPipelines.Universal.2D.Runtime.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.Splines.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/Unity.UnifiedRayTracing.Runtime.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/UnityEngine.AdaptivePerformanceModule.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/UnityEngine.RenderAs2DModule.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/UnityEngine.UnityConsentModule.dll
+  /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-recovery/ExportedProject/Assets/Plugins/__Generated.dll
+
+Assets/StreamingAssets discovered files (0):
+

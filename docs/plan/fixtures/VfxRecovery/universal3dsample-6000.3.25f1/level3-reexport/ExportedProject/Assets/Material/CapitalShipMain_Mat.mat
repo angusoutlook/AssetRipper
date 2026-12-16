@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CapitalShipMain_Mat
+  m_Shader: {fileID: 4800000, guid: 66499126c53fee849b6709517e9a044a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+      _DamagedMap:
+        m_Texture: {fileID: 2800000, guid: 703bb622fb76abc48b20abeb494058fc, type: 3}
+        m_Scale: {x: 6, y: 6}
+        m_Offset: {x: 0, y: 0}
+      _LM_AO:
+        m_Texture: {fileID: 2800000, guid: 89725dbc73468864fb75956295b8b493, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _Texture2DAsset_ed5845bdef6b4ba39ae420b153b33345_Out_0_Texture2D:
+        m_Texture: {fileID: 2800000, guid: 415393d3bd103a143b3051eb9c5c22f6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: {}
+    m_Floats:
+      _DAMAGED: 0
+      _Damage: 0
+      _QueueControl: 0
+      _QueueOffset: 0
+    m_Colors:
+      _Fire_Color_A: {r: 0.9622641, g: 0.4709289, b: 0.077162676, a: 0}
+      _Fire_Color_B: {r: 1, g: 0.7765483, b: 0.29803917, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 0

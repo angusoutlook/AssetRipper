@@ -1,0 +1,470 @@
+{
+  "source": "sample/builds/universal3dsample-macos-arm64-il2cpp.app/Contents/Resources/Data/sharedassets1.assets",
+  "serialized_version": 22,
+  "data_offset": 13296,
+  "records": [
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ Initialize Particle.asset",
+      "guid": "b3c91efcd7a78634aa1148c55a82ac36",
+      "status": "msl_extracted",
+      "file_id": 458,
+      "type_id": 72,
+      "byte_start": 35488608,
+      "byte_size": 18560,
+      "abs_start": 35501904,
+      "abs_end": 35520464,
+      "object_name": "[VFXG_TerrainSand] [GroupedSpawn] Initialize Particle",
+      "source_offset_in_object": 560,
+      "source_length": 17694,
+      "source_sha256": "0e0bacbf0e1cc0cb09d840940295932a0b8707c8ad18d2387773905fc8511fe4",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__Initialize_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___GroupedSpawn__Initialize_Particle.metal.object.bin",
+      "prefix_length": 17715,
+      "prefix_magic": "01000100",
+      "source_line_count": 370,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "sampler",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "texture",
+          "index": 0
+        },
+        {
+          "kind": "texture",
+          "index": 1
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 6
+        },
+        {
+          "kind": "buffer",
+          "index": 7
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ Update Particle.asset",
+      "guid": "5f36f7420458dfc4fb24c85e71596f9d",
+      "status": "msl_extracted",
+      "file_id": 463,
+      "type_id": 72,
+      "byte_start": 35560368,
+      "byte_size": 12540,
+      "abs_start": 35573664,
+      "abs_end": 35586204,
+      "object_name": "[VFXG_TerrainSand] [GroupedSpawn] Update Particle",
+      "source_offset_in_object": 396,
+      "source_length": 11792,
+      "source_sha256": "892ea003adf70d1a5962e6e80882959f3ceda5dc798fcb9e17493c2aed745d7b",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__Update_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___GroupedSpawn__Update_Particle.metal.object.bin",
+      "prefix_length": 11813,
+      "prefix_magic": "01000100",
+      "source_line_count": 227,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "sampler",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "texture",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ OutputUpdate.asset",
+      "guid": "c3aa4b41d5e6e9a468f6f0c33e399cc8",
+      "status": "msl_extracted",
+      "file_id": 479,
+      "type_id": 72,
+      "byte_start": 35768384,
+      "byte_size": 26024,
+      "abs_start": 35781680,
+      "abs_end": 35807704,
+      "object_name": "[VFXG_TerrainSand] [GroupedSpawn] OutputUpdate",
+      "source_offset_in_object": 400,
+      "source_length": 5738,
+      "source_sha256": "2f07152bd5624661ea85eda7e4c495b8d3382b10e488ffb6eab97cbef7266245",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__OutputUpdate.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___GroupedSpawn__OutputUpdate.metal.object.bin",
+      "prefix_length": 5759,
+      "prefix_magic": "01000100",
+      "source_line_count": 137,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 1
+        },
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ Initialize Particle.asset",
+      "guid": "c4c3d4c2b0d199e4390bdce2e264facd",
+      "status": "msl_extracted",
+      "file_id": 468,
+      "type_id": 72,
+      "byte_start": 35621664,
+      "byte_size": 7720,
+      "abs_start": 35634960,
+      "abs_end": 35642680,
+      "object_name": "[VFXG_TerrainSand] [SPAWN_DEBUG] Initialize Particle",
+      "source_offset_in_object": 436,
+      "source_length": 6978,
+      "source_sha256": "d8b14c97ad9f3f0e35ac37ac0c73aa9d8ef73637f92e838d351c039d19479236",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__Initialize_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SPAWN_DEBUG__Initialize_Particle.metal.object.bin",
+      "prefix_length": 6999,
+      "prefix_magic": "01000100",
+      "source_line_count": 170,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "texture",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ Update Particle.asset",
+      "guid": "42ca49d0f3136b44382b6282c7767c55",
+      "status": "msl_extracted",
+      "file_id": 472,
+      "type_id": 72,
+      "byte_start": 35660432,
+      "byte_size": 4824,
+      "abs_start": 35673728,
+      "abs_end": 35678552,
+      "object_name": "[VFXG_TerrainSand] [SPAWN_DEBUG] Update Particle",
+      "source_offset_in_object": 356,
+      "source_length": 4117,
+      "source_sha256": "767a506ee7dc01048dc11e0ed085de650aaf468f52c6af8c248e8ea0122c8451",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__Update_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SPAWN_DEBUG__Update_Particle.metal.object.bin",
+      "prefix_length": 4138,
+      "prefix_magic": "01000100",
+      "source_line_count": 109,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ OutputUpdate.asset",
+      "guid": "6c9fa8b0a5a861d47a046a0398aa6b84",
+      "status": "msl_extracted",
+      "file_id": 480,
+      "type_id": 72,
+      "byte_start": 35794416,
+      "byte_size": 18636,
+      "abs_start": 35807712,
+      "abs_end": 35826348,
+      "object_name": "[VFXG_TerrainSand] [SPAWN_DEBUG] OutputUpdate",
+      "source_offset_in_object": 400,
+      "source_length": 3909,
+      "source_sha256": "99ffadbeb457e73cf4e1d00e5687b3748a3a85d33df905ed85294c6a30408d13",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__OutputUpdate.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SPAWN_DEBUG__OutputUpdate.metal.object.bin",
+      "prefix_length": 3930,
+      "prefix_magic": "01000100",
+      "source_line_count": 99,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 1
+        },
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ Initialize Particle.asset",
+      "guid": "fbcb91b8d964a2b4a9a6d175624c565a",
+      "status": "msl_extracted",
+      "file_id": 476,
+      "type_id": 72,
+      "byte_start": 35716544,
+      "byte_size": 15696,
+      "abs_start": 35729840,
+      "abs_end": 35745536,
+      "object_name": "[VFXG_TerrainSand] [SparseSpawn] Initialize Particle",
+      "source_offset_in_object": 472,
+      "source_length": 14919,
+      "source_sha256": "2466a57cab4c814f81a862f66b37b51f67ff5201b346688b1aae5166559c7888",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__Initialize_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SparseSpawn__Initialize_Particle.metal.object.bin",
+      "prefix_length": 14940,
+      "prefix_magic": "01000100",
+      "source_line_count": 303,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "sampler",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "texture",
+          "index": 0
+        },
+        {
+          "kind": "texture",
+          "index": 1
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ Update Particle.asset",
+      "guid": "d859adbf068e35340840c3d38c9dc0e6",
+      "status": "msl_extracted",
+      "file_id": 478,
+      "type_id": 72,
+      "byte_start": 35755840,
+      "byte_size": 12536,
+      "abs_start": 35769136,
+      "abs_end": 35781672,
+      "object_name": "[VFXG_TerrainSand] [SparseSpawn] Update Particle",
+      "source_offset_in_object": 392,
+      "source_length": 11792,
+      "source_sha256": "892ea003adf70d1a5962e6e80882959f3ceda5dc798fcb9e17493c2aed745d7b",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__Update_Particle.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SparseSpawn__Update_Particle.metal.object.bin",
+      "prefix_length": 11813,
+      "prefix_magic": "01000100",
+      "source_line_count": 227,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "sampler",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "texture",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        },
+        {
+          "kind": "buffer",
+          "index": 1
+        }
+      ],
+      "kernel_name": "computeMain"
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ OutputUpdate.asset",
+      "guid": "4ef84e6fd69d36e40a82f7afc34d62fe",
+      "status": "msl_extracted",
+      "file_id": 481,
+      "type_id": 72,
+      "byte_start": 35813056,
+      "byte_size": 26024,
+      "abs_start": 35826352,
+      "abs_end": 35852376,
+      "object_name": "[VFXG_TerrainSand] [SparseSpawn] OutputUpdate",
+      "source_offset_in_object": 400,
+      "source_length": 5738,
+      "source_sha256": "2f07152bd5624661ea85eda7e4c495b8d3382b10e488ffb6eab97cbef7266245",
+      "source_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__OutputUpdate.metal",
+      "blob_path": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-blobs/VFXG_TerrainSand___SparseSpawn__OutputUpdate.metal.object.bin",
+      "prefix_length": 5759,
+      "prefix_magic": "01000100",
+      "source_line_count": 137,
+      "bindings": [
+        {
+          "kind": "buffer",
+          "index": 1
+        },
+        {
+          "kind": "buffer",
+          "index": 2
+        },
+        {
+          "kind": "buffer",
+          "index": 3
+        },
+        {
+          "kind": "buffer",
+          "index": 4
+        },
+        {
+          "kind": "buffer",
+          "index": 5
+        },
+        {
+          "kind": "buffer",
+          "index": 0
+        }
+      ],
+      "kernel_name": "computeMain"
+    }
+  ]
+}

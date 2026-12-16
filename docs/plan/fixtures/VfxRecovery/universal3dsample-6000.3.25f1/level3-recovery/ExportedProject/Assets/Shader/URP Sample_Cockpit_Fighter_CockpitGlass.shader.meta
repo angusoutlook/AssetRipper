@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 2ba2004972b77a640812b6c8e27b022a
+timeCreated: 1797394382
+licenseType: Free
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures:
+  - _SampleTexture2D_0285ced725024dc0ac18acae8891cd17_Texture_1_Texture2D: {fileID: 2800000, guid: 6939eb2c9d74b354f80b3eb80543c57d, type: 3}
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0fc6f5187a81dc47999eefade6f0935, type: 3}
+  m_Name: CapitalShipDestroyed1
+  m_EditorClassIdentifier:
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename:
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 114884547391421755, guid: 971b35b26a91a5f4c9e5c4c48f2fcb7e, type: 2}
+  m_Children:
+  - {fileID: 11400000, guid: 2f7ac361b8a451241ac6546038ca7bb0, type: 2}
+  - {fileID: 11400000, guid: edf2b08217f02e947b732fd97e6a5682, type: 2}
+  m_Clips: []
+  m_Markers:
+    m_Objects: []

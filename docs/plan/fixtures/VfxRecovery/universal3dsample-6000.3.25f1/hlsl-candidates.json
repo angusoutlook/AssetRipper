@@ -1,0 +1,233 @@
+{
+  "status": "candidate_only",
+  "rules": [
+    "as_type<T>(expr) -> as{base}(expr)",
+    "fma -> mad",
+    "fract -> frac",
+    "level(x) wrapper removed",
+    "texture.sample(sampler, uv, level) -> SampleLevel",
+    "texture.read(coord,lod) -> Load(int3(coord,lod))",
+    "Metal buffer attributes -> cbuffer/StructuredBuffer/RWStructuredBuffer registers",
+    "threadgroup_position_in_grid -> SV_GroupID",
+    "thread_position_in_threadgroup -> SV_GroupThreadID",
+    "kernel computeMain -> CSMain with numthreads(64,1,1)"
+  ],
+  "results": [
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ Initialize Particle.asset",
+      "guid": "b3c91efcd7a78634aa1148c55a82ac36",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__Initialize_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___GroupedSpawn__Initialize_Particle.compute.hlsl",
+      "sha256": "65bb8839ba3f0eb52ec94fc9a496220344980c9d6847c99a7a3d6bfa2e03a759",
+      "bytes": 16471,
+      "lines": 364,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ Update Particle.asset",
+      "guid": "5f36f7420458dfc4fb24c85e71596f9d",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__Update_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___GroupedSpawn__Update_Particle.compute.hlsl",
+      "sha256": "98447ac4f602d297b270345815ceed4b790d3cb1faca8b24b3703d4b7e602b18",
+      "bytes": 11120,
+      "lines": 224,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _GroupedSpawn_ OutputUpdate.asset",
+      "guid": "c3aa4b41d5e6e9a468f6f0c33e399cc8",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___GroupedSpawn__OutputUpdate.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___GroupedSpawn__OutputUpdate.compute.hlsl",
+      "sha256": "758935f63d2cc3ee9a3f4486335ad8504956d4971138a25fc852a0799641b416",
+      "bytes": 5238,
+      "lines": 137,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ Initialize Particle.asset",
+      "guid": "c4c3d4c2b0d199e4390bdce2e264facd",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__Initialize_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SPAWN_DEBUG__Initialize_Particle.compute.hlsl",
+      "sha256": "41925488a28875fd8ca14f6aa228ea111f0f8548de52f41773886cf842d0a351",
+      "bytes": 6206,
+      "lines": 166,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ Update Particle.asset",
+      "guid": "42ca49d0f3136b44382b6282c7767c55",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__Update_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SPAWN_DEBUG__Update_Particle.compute.hlsl",
+      "sha256": "98a0c487608d7e7b9420b31800f133442bbb16052896fb6ab4aeca591e5cd427",
+      "bytes": 3683,
+      "lines": 106,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SPAWN_DEBUG_ OutputUpdate.asset",
+      "guid": "6c9fa8b0a5a861d47a046a0398aa6b84",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SPAWN_DEBUG__OutputUpdate.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SPAWN_DEBUG__OutputUpdate.compute.hlsl",
+      "sha256": "e0d295f7c2431ec0169d04872ac2d42f5bf3e4a5abaa1cad15a805caa71202b8",
+      "bytes": 3444,
+      "lines": 99,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ Initialize Particle.asset",
+      "guid": "fbcb91b8d964a2b4a9a6d175624c565a",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__Initialize_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SparseSpawn__Initialize_Particle.compute.hlsl",
+      "sha256": "7d0c0882f7dacfdd90cb96c314a0ef60f832e4b4e3a43959212ae42f304a6674",
+      "bytes": 13885,
+      "lines": 299,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ Update Particle.asset",
+      "guid": "d859adbf068e35340840c3d38c9dc0e6",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__Update_Particle.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SparseSpawn__Update_Particle.compute.hlsl",
+      "sha256": "98447ac4f602d297b270345815ceed4b790d3cb1faca8b24b3703d4b7e602b18",
+      "bytes": 11120,
+      "lines": 224,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    },
+    {
+      "asset": "_VFXG_TerrainSand_ _SparseSpawn_ OutputUpdate.asset",
+      "guid": "4ef84e6fd69d36e40a82f7afc34d62fe",
+      "source": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/shader-sources/VFXG_TerrainSand___SparseSpawn__OutputUpdate.metal",
+      "candidate": "docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/hlsl-candidates/VFXG_TerrainSand___SparseSpawn__OutputUpdate.compute.hlsl",
+      "sha256": "758935f63d2cc3ee9a3f4486335ad8504956d4971138a25fc852a0799641b416",
+      "bytes": 5238,
+      "lines": 137,
+      "leftover": {
+        "as_type<": 0,
+        "fma(": 0,
+        "fract(": 0,
+        ".sample(": 0,
+        ".read(": 0,
+        "metal_stdlib": 0,
+        "kernel void": 0
+      },
+      "entry": "CSMain",
+      "numthreads": [
+        64,
+        1,
+        1
+      ]
+    }
+  ]
+}

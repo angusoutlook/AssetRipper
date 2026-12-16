@@ -1,0 +1,95 @@
+Unity version profile: 6000.3.25f1 (URP)
+
+Packages added to manifest:
+  com.unity.collections@2.6.8
+  com.unity.inputsystem@1.20.0
+  com.unity.memoryprofiler@1.1.12
+  com.unity.profiling.core@1.0.3
+  com.unity.render-pipelines.universal@17.3.0
+  com.unity.render-pipelines.universal-config@17.0.3
+  com.unity.timeline@1.8.13
+  com.unity.ugui@2.0.0
+  com.unity.visualeffectgraph@17.3.0
+
+Migratable official Player assemblies (not written to Assets/Plugins) (15):
+  Unity.Burst
+  Unity.Burst.Unsafe
+  Unity.Collections
+  Unity.Collections.LowLevel.ILSupport
+  Unity.InputSystem
+  Unity.InputSystem.ForUI
+  Unity.Mathematics
+  Unity.MemoryProfiler
+  Unity.RenderPipeline.Universal.ShaderLibrary
+  Unity.RenderPipelines.Core.Runtime
+  Unity.RenderPipelines.Universal.Runtime
+  Unity.TextMeshPro
+  Unity.Timeline
+  Unity.VisualEffectGraph.Runtime
+  UnityEngine.UI
+
+Official whitelist assemblies (kept) (0):
+
+Third-party assemblies (kept) (61):
+  Assembly-CSharp
+  Mono.Security
+  mscorlib
+  System
+  System.Configuration
+  System.Core
+  System.Runtime.CompilerServices.Unsafe
+  System.Runtime.InteropServices
+  System.Xml
+  Unity.Cinemachine
+  Unity.InternalAPIEngineBridge.004
+  Unity.RenderPipelines.Core.Runtime.Shared
+  Unity.RenderPipelines.GPUDriven.Runtime
+  Unity.RenderPipelines.Universal.2D.Runtime
+  Unity.Splines
+  Unity.UnifiedRayTracing.Runtime
+  UnityEngine
+  UnityEngine.AccessibilityModule
+  UnityEngine.AdaptivePerformanceModule
+  UnityEngine.AIModule
+  UnityEngine.AndroidJNIModule
+  UnityEngine.AnimationModule
+  UnityEngine.AssetBundleModule
+  UnityEngine.AudioModule
+  UnityEngine.CoreModule
+  UnityEngine.DirectorModule
+  UnityEngine.GameCenterModule
+  UnityEngine.GridModule
+  UnityEngine.HierarchyCoreModule
+  UnityEngine.IMGUIModule
+  UnityEngine.InputForUIModule
+  UnityEngine.InputLegacyModule
+  UnityEngine.InputModule
+  UnityEngine.JSONSerializeModule
+  UnityEngine.MultiplayerModule
+  UnityEngine.ParticleSystemModule
+  UnityEngine.Physics2DModule
+  UnityEngine.PhysicsModule
+  UnityEngine.PropertiesModule
+  UnityEngine.RenderAs2DModule
+  UnityEngine.SharedInternalsModule
+  UnityEngine.SpriteMaskModule
+  UnityEngine.SpriteShapeModule
+  UnityEngine.SubsystemsModule
+  UnityEngine.TerrainModule
+  UnityEngine.TextCoreFontEngineModule
+  UnityEngine.TextCoreTextEngineModule
+  UnityEngine.TextRenderingModule
+  UnityEngine.TilemapModule
+  UnityEngine.UIElementsModule
+  UnityEngine.UIModule
+  UnityEngine.UnityAnalyticsCommonModule
+  UnityEngine.UnityAnalyticsModule
+  UnityEngine.UnityConsentModule
+  UnityEngine.UnityWebRequestModule
+  UnityEngine.VFXModule
+  UnityEngine.VideoModule
+  UnityEngine.VRModule
+  UnityEngine.WindModule
+  UnityEngine.XRModule
+  __Generated
+

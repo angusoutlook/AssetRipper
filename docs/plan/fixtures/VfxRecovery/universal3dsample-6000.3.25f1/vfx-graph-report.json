@@ -1,0 +1,353 @@
+{
+  "source": "sample/universal3dsample/Assets/Scenes/Oasis/VFX/VFXGraph/VFXG_TerrainSand.vfx",
+  "unity_version": "6000.3.25f1",
+  "vfx_package": "com.unity.visualeffectgraph@17.3.0",
+  "doc_count": 797,
+  "category_counts": {
+    "parameter_or_ui": 1,
+    "graph": 1,
+    "unknown": 4,
+    "context": 12,
+    "other": 16,
+    "slot": 687,
+    "block": 25,
+    "operator": 51
+  },
+  "graph_objects": [
+    {
+      "file_id": "114350483966674976",
+      "type": "VFXGraph",
+      "name": "VFXG_Sample_Heightmap",
+      "children": [
+        "8926484042661614555",
+        "8926484042661614558",
+        "8926484042661614583",
+        "8926484042661614699",
+        "8926484042661615130",
+        "8926484042661615144",
+        "8926484042661615168",
+        "8926484042661615182",
+        "8926484042661615198",
+        "8926484042661615212",
+        "8926484042661615285",
+        "8926484042661615314",
+        "8926484042661615331",
+        "8926484042661615343",
+        "8926484042661615351",
+        "8926484042661615442",
+        "8926484042661615470",
+        "8926484042661615522",
+        "8926484042661615594",
+        "8926484042661615598",
+        "8926484042661615600",
+        "8926484042661615603",
+        "8926484042661615607",
+        "8926484042661616051",
+        "8926484042661616055",
+        "8926484042661616061",
+        "8926484042661616065",
+        "8926484042661616093",
+        "8926484042661616098",
+        "8926484042661616110",
+        "8926484042661616276",
+        "8926484042661616348",
+        "8926484042661616371",
+        "8926484042661616396",
+        "8926484042661616440",
+        "8926484042661617984",
+        "8926484042661617185",
+        "8926484042661617208",
+        "8926484042661617220",
+        "8926484042661617233",
+        "8926484042661617403",
+        "8926484042661617245",
+        "8926484042661617452",
+        "8926484042661617461",
+        "8926484042661617466",
+        "8926484042661617471",
+        "8926484042661617502",
+        "8926484042661617504",
+        "8926484042661617515",
+        "8926484042661617529",
+        "8926484042661617534",
+        "8926484042661617544",
+        "8926484042661617557",
+        "8926484042661617562",
+        "8926484042661617567",
+        "8926484042661617630",
+        "8926484042661617640",
+        "8926484042661617645",
+        "8926484042661617650",
+        "8926484042661617663",
+        "8926484042661617693",
+        "8926484042661617697",
+        "8926484042661617699",
+        "8926484042661617704",
+        "8926484042661617733",
+        "8926484042661617812",
+        "8926484042661617823",
+        "8926484042661618057",
+        "8926484042661617874",
+        "8926484042661617881"
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "file_id": "8926484042661614555",
+      "type": "VFXBasicSpawner",
+      "label": "Spawn system",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661614556",
+        "8926484042661615533"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661614558",
+      "type": "VFXBasicInitialize",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661614580",
+        "8926484042661617213",
+        "8926484042661617915",
+        "8926484042661617935",
+        "8926484042661616655",
+        "8926484042661616463"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661614583",
+      "type": "VFXBasicUpdate",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617153",
+        "8926484042661617964",
+        "8926484042661617146"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617466",
+      "type": "VFXBasicSpawner",
+      "label": "Spawn system",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617468"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617471",
+      "type": "VFXBasicInitialize",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617522",
+        "8926484042661617498"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617502",
+      "type": "VFXBasicUpdate",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617504",
+      "type": "VFXPlanarPrimitiveOutput",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617507",
+        "8926484042661617541",
+        "8926484042661617512"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617733",
+      "type": "VFXBasicInitialize",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617748",
+        "8926484042661617752",
+        "8926484042661617798",
+        "8926484042661617805"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617812",
+      "type": "VFXBasicSpawner",
+      "label": "Spawn system",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617897",
+        "8926484042661617817"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617823",
+      "type": "VFXBasicUpdate",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617825",
+        "8926484042661618037",
+        "8926484042661617839"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661617984",
+      "type": "VFXComposedParticleOutput",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661617985",
+        "8926484042661617987",
+        "8926484042661617992",
+        "8926484042661617995"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    },
+    {
+      "file_id": "8926484042661618057",
+      "type": "VFXComposedParticleOutput",
+      "label": "",
+      "parent": "114350483966674976",
+      "children": [
+        "8926484042661618058",
+        "8926484042661618060",
+        "8926484042661618065",
+        "8926484042661618068"
+      ],
+      "input_flow": [],
+      "output_flow": []
+    }
+  ],
+  "exposed_parameters": [
+    {
+      "file_id": "8926484042661614699",
+      "type": "VFXParameter",
+      "name": "TerrainBounds",
+      "exposed": "0"
+    },
+    {
+      "file_id": "8926484042661615130",
+      "type": "VFXParameter",
+      "name": "Wind_Dir",
+      "exposed": "1"
+    },
+    {
+      "file_id": "8926484042661615442",
+      "type": "VFXParameter",
+      "name": "Oasis Heightmap",
+      "exposed": "0"
+    },
+    {
+      "file_id": "8926484042661615600",
+      "type": "VFXParameter",
+      "name": "windStrengh",
+      "exposed": "1"
+    },
+    {
+      "file_id": "8926484042661615607",
+      "type": "VFXParameter",
+      "name": "Alpha",
+      "exposed": "1"
+    },
+    {
+      "file_id": "8926484042661617452",
+      "type": "VFXParameter",
+      "name": "SandColor",
+      "exposed": "1"
+    }
+  ],
+  "custom_hlsl_node_count": 0,
+  "custom_hlsl_guids": [
+    "3dce580c03fa4404bb6d87662050fbf1",
+    "833c3541f2af4b28b080abc2cd1a804d"
+  ],
+  "type_counts": {
+    "VFXUI": 1,
+    "VFXGraph": 1,
+    "NO_SCRIPT": 4,
+    "VFXBasicSpawner": 3,
+    "VFXSpawnerConstantRate": 3,
+    "VFXSlotFloat": 457,
+    "VFXBasicInitialize": 3,
+    "VFXSlot": 12,
+    "VFXSlotFloat3": 87,
+    "VFXDataParticle": 3,
+    "SetAttribute": 17,
+    "VFXBasicUpdate": 3,
+    "VFXDataSpawner": 3,
+    "VFXSlotBool": 39,
+    "VFXParameter": 6,
+    "VFXSlotTransform": 6,
+    "TransformDirection": 1,
+    "VFXSlotDirection": 4,
+    "Multiply": 6,
+    "Random": 12,
+    "VFXSlotUint": 23,
+    "CurlNoise": 1,
+    "VFXSlotInt": 3,
+    "VFXAttributeParameter": 7,
+    "DotProduct": 1,
+    "Lerp": 1,
+    "Add": 7,
+    "VFXDynamicBuiltInParameter": 1,
+    "VFXSlotVector": 10,
+    "VFXSlotTexture2D": 4,
+    "SpawnState": 1,
+    "VFXSpawnerSetAttribute": 1,
+    "VFXSlotFloat2": 13,
+    "SampleCurve": 1,
+    "VFXSlotAnimationCurve": 1,
+    "AgeOverLifetime": 1,
+    "VFXSubgraphOperator": 2,
+    "Saturate": 1,
+    "Drag": 2,
+    "SamplePointCache": 4,
+    "VFXSlotColor": 3,
+    "VFXPlanarPrimitiveOutput": 1,
+    "Orient": 3,
+    "AttributeFromCurve": 1,
+    "VFXSlotGradient": 1,
+    "VFXInlineOperator": 2,
+    "VFXSlotCameraBuffer": 4,
+    "Distance": 1,
+    "Branch": 1,
+    "Condition": 1,
+    "VFXSlotFloat4": 5,
+    "VFXSpawnerBurst": 1,
+    "VFXSlotPosition": 7,
+    "PositionShape": 2,
+    "CollisionShape": 2,
+    "VFXSlotOrientedBox": 2,
+    "VFXComposedParticleOutput": 2,
+    "CameraFade": 2
+  }
+}

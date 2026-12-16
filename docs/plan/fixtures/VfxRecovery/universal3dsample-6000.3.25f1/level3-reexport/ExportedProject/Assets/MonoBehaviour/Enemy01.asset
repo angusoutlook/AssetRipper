@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0fc6f5187a81dc47999eefade6f0935, type: 3}
+  m_Name: Enemy01
+  m_EditorClassIdentifier:
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename:
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 114587765826080250, guid: 971b35b26a91a5f4c9e5c4c48f2fcb7e, type: 2}
+  m_Children:
+  - {fileID: 11400000, guid: 7d2e68d5eed6b36409efca63ff74a736, type: 2}
+  - {fileID: 11400000, guid: adce34b375834b944aad0e22f00b18f3, type: 2}
+  - {fileID: 11400000, guid: c9a49ea65cfa63740a0cbe8f45af0278, type: 2}
+  - {fileID: 11400000, guid: 17ed798b61e6c044997860980a6a93d8, type: 2}
+  - {fileID: 11400000, guid: 429b61607977f79439da6b7fca935c9e, type: 2}
+  m_Clips: []
+  m_Markers:
+    m_Objects: []

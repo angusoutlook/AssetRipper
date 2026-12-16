@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0fc6f5187a81dc47999eefade6f0935, type: 3}
+  m_Name: Wingman2
+  m_EditorClassIdentifier:
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename:
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 114061268324235159, guid: e3233a6a46c38284f994b2e869e3fa8d, type: 2}
+  m_Children:
+  - {fileID: 11400000, guid: 033e8a6ca22f64343af0c66a694b3a1a, type: 2}
+  - {fileID: 11400000, guid: d98622c9015574346863b70dbb30c2b2, type: 2}
+  - {fileID: 11400000, guid: 6fd235fdab586a0469e49ad2a0df56e4, type: 2}
+  - {fileID: 11400000, guid: 104df6b068ba34d45895343502fbb11c, type: 2}
+  - {fileID: 11400000, guid: bd7f3ab1324f8ef49968d2c4a4af7be8, type: 2}
+  m_Clips: []
+  m_Markers:
+    m_Objects: []

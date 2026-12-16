@@ -38,4 +38,7 @@ docs/plan/fixtures/**/export-*/
 /shader-verify-final.log
 /sample/**
 .dotnet/**
-docs/plan/fixtures/VfxRecovery/
+
+# Large export archives are distributed via GitHub Releases, not tracked in git.
+/*.zip
+

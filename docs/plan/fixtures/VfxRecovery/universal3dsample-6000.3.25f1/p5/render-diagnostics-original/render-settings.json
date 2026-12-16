@@ -1,0 +1,9 @@
+{
+  "fog": true,
+  "fogMode": "Linear",
+  "fogColor": "RGBA(0.9608, 0.4784, 0.3333, 1.0000)",
+  "skybox": "OasisSunsetSkybox_Mat",
+  "ambientMode": "Trilight",
+  "ambientLight": "RGBA(0.2549, 0.4483, 0.7176, 1.0000)",
+  "reflectionMode": "Skybox"
+}

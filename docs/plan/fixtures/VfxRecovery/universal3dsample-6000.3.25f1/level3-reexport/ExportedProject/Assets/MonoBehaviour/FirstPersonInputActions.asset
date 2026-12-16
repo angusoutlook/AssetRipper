@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39fa3d8997a24136984ca6e2c99902bc, type: 3}
+  m_Name: FirstPersonInputActions
+  m_EditorClassIdentifier:
+  m_ActionMaps:
+  - m_Name: Player
+    m_Id: f62a4b92-ef5e-4175-8f4c-c9075429d32c
+    m_Asset: {fileID: 11400000}
+    m_Actions:
+    - m_Name: Move
+      m_Type: 0
+      m_ExpectedControlType: Vector2
+      m_Id: 6bc1aaf4-b110-4ff7-891e-5b9fe6f32c4d
+      m_Processors:
+      m_Interactions:
+      m_SingletonActionBindings: []
+      m_Flags: 1
+      m_Priority: 0
+    - m_Name: Look
+      m_Type: 0
+      m_ExpectedControlType: Vector2
+      m_Id: 2690c379-f54d-45be-a724-414123833eb4
+      m_Processors:
+      m_Interactions:
+      m_SingletonActionBindings: []
+      m_Flags: 1
+      m_Priority: 0
+    - m_Name: Jump
+      m_Type: 1
+      m_ExpectedControlType: Button
+      m_Id: 8c4abdf8-4099-493a-aa1a-129acec7c3df
+      m_Processors:
+      m_Interactions:
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    - m_Name: Sprint
+      m_Type: 2
+      m_ExpectedControlType:
+      m_Id: 980e881e-182c-404c-8cbf-3d09fdb48fef
+      m_Processors:
+      m_Interactions:
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    m_Bindings:
+    - m_Name: WASD
+      m_Id: 96529b5d-e0c3-47d1-8748-2ac7c1752dcb
+      m_Path: 2DVector
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 4
+    - m_Name: up
+      m_Id: 9203ff04-3e59-4fb9-8e2e-99a14cd73e39
+      m_Path: '<Keyboard>/w'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: down
+      m_Id: 47e4d244-0d61-4aee-9af7-c5ded8cb4d62
+      m_Path: '<Keyboard>/s'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: left
+      m_Id: 6c185eaf-1bed-4a9c-96de-7cd34ddc26a5
+      m_Path: '<Keyboard>/a'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: right
+      m_Id: 73f839f5-7281-4855-b52c-52707dffc995
+      m_Path: '<Keyboard>/d'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 8
+    - m_Name:
+      m_Id: 8f0d39fb-a949-4f30-bb15-381887d18aec
+      m_Path: '<Gamepad>/leftStick'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Move
+      m_Flags: 0
+    - m_Name:
+      m_Id: 3e010a0e-8dde-4544-bb73-f3040ca11869
+      m_Path: '<Mouse>/delta'
+      m_Interactions:
+      m_Processors: InvertVector2(invertX=false),ScaleVector2(x=9,y=9)
+      m_Groups:
+      m_Action: Look
+      m_Flags: 0
+    - m_Name:
+      m_Id: 285230a9-0e1c-4949-bb02-aee8f7ea52a6
+      m_Path: '<Gamepad>/rightStick'
+      m_Interactions:
+      m_Processors: InvertVector2(invertX=false),ScaleVector2(x=70,y=70)
+      m_Groups:
+      m_Action: Look
+      m_Flags: 0
+    - m_Name:
+      m_Id: 2cd8433c-8df6-44d4-afa5-ce16017d7395
+      m_Path: '<Keyboard>/shift'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Sprint
+      m_Flags: 0
+    - m_Name:
+      m_Id: f3e15497-e56d-4caa-b800-f406482946ec
+      m_Path: '<Gamepad>/buttonEast'
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Sprint
+      m_Flags: 0
+  m_ControlSchemes: []
+  m_IsProjectWide: 0

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: CockpitVolume
+  m_EditorClassIdentifier:
+  components:
+  - {fileID: 11400000, guid: a10cd1f2f3ec4a64abb1cbfde5717b16, type: 2}
+  - {fileID: 11400000, guid: 6ad90d2c8a100f24d9735935a6409494, type: 2}
+  - {fileID: 11400000, guid: 0331a7bc14c45b44298ca3dd2382ddcf, type: 2}
+  - {fileID: 11400000, guid: a2aa88d9c82b03b4e88e8e4412c6acf9, type: 2}
+  - {fileID: 11400000, guid: 9def9c0fc7e0eb043ba1dc2d085d8392, type: 2}

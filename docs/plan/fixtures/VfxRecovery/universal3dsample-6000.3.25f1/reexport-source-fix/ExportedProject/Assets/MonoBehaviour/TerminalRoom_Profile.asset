@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: TerminalRoom_Profile
+  m_EditorClassIdentifier:
+  components:
+  - {fileID: 11400000, guid: 113d51a3678932b4c961cc45bb791c1a, type: 2}
+  - {fileID: 11400000, guid: fa53d8b0fc36ebc44acad0c96b173490, type: 2}
+  - {fileID: 11400000, guid: ee4c2d3c6967d58448e39fdbe5bf2346, type: 2}
+  - {fileID: 11400000, guid: caa50554434eb28438a4ad83041b7150, type: 2}
+  - {fileID: 11400000, guid: 2ea23543bbc35834a8b6cb9c21cb0e19, type: 2}

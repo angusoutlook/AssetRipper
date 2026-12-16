@@ -1,0 +1,10 @@
+baseline=/Users/anpisces/workspace/game/AssetRipper/exports/universal3dsample/2/ExportedProject
+validation_copy=/Users/anpisces/workspace/game/AssetRipper/exports/universal3dsample/2-vfx-validation/ExportedProject
+creation=cp -ac
+baseline_vfx_inode=43337136
+clone_vfx_inode=43470271
+spot_check_1=Assets/VisualEffectAsset/VFXG_TerrainSand.asset
+spot_check_1_sha256=6a4fc190b9033b435dd52e92a3613c6541fe053c241a28ca6bcd144c0f24e06b
+spot_check_2=Assets/ComputeShader/_VFXG_TerrainSand_ _GroupedSpawn_ Initialize Particle.asset
+spot_check_2_sha256=c72fe7db69c3c58e9e70b0cecfb9583fb6992b62f57a3b672507418035882b46
+writeback_policy=只在 validation_copy 写回；baseline 保持只读

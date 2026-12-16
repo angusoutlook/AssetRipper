@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: GardenIndoorVolumeProfile
+  m_EditorClassIdentifier:
+  components:
+  - {fileID: 11400000, guid: 45a2d174ec93b5b4882153448ff19d92, type: 2}
+  - {fileID: 11400000, guid: 441163bca07f4ac4db33655bcb65a01b, type: 2}
+  - {fileID: 11400000, guid: 2353f4a9bc5de9949830974eb0d4bc83, type: 2}
+  - {fileID: 11400000, guid: 802b4cb63bfe90f49aae8046a56e0b3c, type: 2}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!937362698 &1
+VFXManager:
+  m_ObjectHideFlags: 0
+  m_IndirectShader: {fileID: 7200000, guid: 456a03f30a48a5b438359e53f6f6d6be, type: 2}
+  m_CopyBufferShader: {fileID: 7200000, guid: 8949dea19096b8f49b7d5c39de0031d1, type: 2}
+  m_PrefixSumShader: {fileID: 7200000, guid: 19dfbbcc0bc969c469f3287cd437d809, type: 2}
+  m_SortShader: {fileID: 7200000, guid: caee8ef0ae0f8e04bb393eb0aedbf6a9, type: 2}
+  m_StripUpdateShader: {fileID: 7200000, guid: 106982c66bf257648a238693f4d0237f, type: 2}
+  m_EmptyShader: {fileID: 4800000, guid: 6b59ad377934d94488af11cb38baf002, type: 3}
+  m_RenderPipeSettingsPath:
+  m_FixedTimeStep: 0.016666668
+  m_MaxDeltaTime: 0.05
+  m_MaxScrubTime: 30
+  m_MaxCapacity: 100000000
+  m_CompiledVersion: 7
+  m_RuntimeVersion: 39
+  m_RuntimeResources: {fileID: 11400000, guid: 17c7e3acc7ffeaa40bde8f43f043ead7, type: 2}
+  m_BatchEmptyLifetime: 300

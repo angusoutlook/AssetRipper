@@ -1,0 +1,24 @@
+Export validation report
+Passed: True
+
+Counters:
+  ActiveProgramDirectives: 0
+  AsmdefDllNameConflicts: 0
+  DummyShaderMarkers: 0
+  MigratablePluginResidue: 0
+  MissingScriptPointers: 0
+  MissingShaderPointers: 0
+  ShaderFiles: 117
+  WhiteFallbackReturns: 0
+
+Errors (0):
+
+Fixture matrix:
+  StaticBatchFixture: 2022.3.0a0 / Unknown / Pending
+  Unity2022.3/URP14: 2022.3.0a0 / URP / BaselinePending
+  2021LTS/URP12: 2021.3.0a0 / URP / Pending
+  2020LTS/URP10: 2020.3.0a0 / URP / Pending
+  Unity6/URP17: 6.0.0a0 / URP / Pending
+  BuiltInRenderPipeline: 2022.3.0a0 / BuiltIn / Pending
+
+Unity Console validation is still required. Use ConsoleErrorClassifier to separate export defects from whitelisted external errors.

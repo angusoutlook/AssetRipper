@@ -1,0 +1,33 @@
+[
+{
+  "name": "MainCamera",
+  "enabled": true,
+  "activeInHierarchy": true,
+  "depth": 2.000,
+  "cameraType": "Game",
+  "cullingMask": -1,
+  "renderingLayerMask": -1,
+  "clearFlags": "Skybox",
+  "backgroundColor": "RGBA(0.2642, 0.2642, 0.2642, 0.0000)",
+  "fov": 60.000,
+  "position": "(-2.6494, 3.2638, -94.1527)",
+  "rotation": "(1.5938, 170.0035, 0.0000)",
+  "layer": 11,
+  "additional": {}
+},{
+  "name": "Cinematic Physical Camera A",
+  "enabled": true,
+  "activeInHierarchy": false,
+  "depth": 33.130,
+  "cameraType": "Game",
+  "cullingMask": 523703,
+  "renderingLayerMask": -1,
+  "clearFlags": "Skybox",
+  "backgroundColor": "RGBA(0.1922, 0.3020, 0.4745, 0.0000)",
+  "fov": 8.500,
+  "position": "(-14.2960, -3.1920, -146.1510)",
+  "rotation": "(0.8020, 350.4731, 0.5162)",
+  "layer": 0,
+  "additional": {}
+}
+]

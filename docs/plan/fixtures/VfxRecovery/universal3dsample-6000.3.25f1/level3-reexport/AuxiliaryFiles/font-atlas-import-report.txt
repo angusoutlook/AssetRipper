@@ -1,0 +1,5 @@
+Font atlas import settings normalized: 1
+Applied: sRGBTexture=0, alphaIsTransparency=0, textureType=0, textureCompression=0
+Dynamic TMP atlas placeholders created: 1
+031e6173081fa264d86406453c046ed7 -> /Users/anpisces/workspace/game/AssetRipper/docs/plan/fixtures/VfxRecovery/universal3dsample-6000.3.25f1/level3-reexport/ExportedProject/Assets/Resources/fontsandmaterials/TMP Dynamic Atlas 031e6173.png (512x512)
+
