@@ -106,6 +106,18 @@ public class PremiumFeatureTests
 	}
 
 	[Test]
+	public async Task ComputeShaderSourceRequiresPragmaKernel()
+	{
+		const string valid = "#pragma kernel CSMain\n[numthreads(64,1,1)]\nvoid CSMain() {}";
+		const string listing = "Program:\n  SubProgram:\n    blob: fecaadde\n";
+
+		await Assert.That(ComputeShaderSourceExporter.IsValidSource(valid)).IsTrue();
+		await Assert.That(ComputeShaderSourceExporter.IsValidSource(listing)).IsFalse();
+		await Assert.That(ComputeShaderSourceExporter.IsValidSource("")).IsFalse();
+		await Assert.That(ComputeShaderSourceExporter.IsValidSource(null)).IsFalse();
+	}
+
+	[Test]
 	public async Task DedupKeySeparatesCategoriesAndDiscriminators()
 	{
 		byte[] content = [10, 20, 30, 40];

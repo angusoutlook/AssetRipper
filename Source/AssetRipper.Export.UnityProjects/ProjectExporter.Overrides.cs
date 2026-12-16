@@ -50,6 +50,7 @@ using AssetRipper.SourceGenerated.Classes.ClassID_43;
 using AssetRipper.SourceGenerated.Classes.ClassID_48;
 using AssetRipper.SourceGenerated.Classes.ClassID_49;
 using AssetRipper.SourceGenerated.Classes.ClassID_6;
+using AssetRipper.SourceGenerated.Classes.ClassID_72;
 using AssetRipper.SourceGenerated.Classes.ClassID_687078895;
 using AssetRipper.SourceGenerated.Classes.ClassID_83;
 using AssetRipper.SourceGenerated.Classes.ClassID_94;
@@ -150,6 +151,7 @@ partial class ProjectExporter
 			_ => new DummyShaderTextExporter(),
 		});
 		OverrideExporter<IShader>(new SimpleShaderExporter());
+		OverrideExporter<IComputeShader>(new ComputeShaderSourceExporter());
 
 		//Audio exporters
 		OverrideExporter<IAudioClip>(new YamlAudioExporter());
