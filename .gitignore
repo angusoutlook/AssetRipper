@@ -35,5 +35,6 @@ docs/plan/fixtures/**/*.log
 docs/plan/fixtures/**/export-*/
 
 /shader-verify-final.log
-
 /sample/**
+.dotnet/**
+docs/plan/fixtures/VfxRecovery/

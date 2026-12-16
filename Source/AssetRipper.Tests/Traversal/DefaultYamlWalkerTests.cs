@@ -25,7 +25,7 @@ internal class DefaultYamlWalkerTests
 
 		{
 			string yamlActual = GenerateYaml(new DefaultYamlWalker(), asset);
-			await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+			await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 		}
 	}
 
@@ -101,7 +101,7 @@ internal class DefaultYamlWalkerTests
 		MonoBehaviour_5 monoBehaviour = AssetCreator.CreateUnsafe<MonoBehaviour_5>();
 		monoBehaviour.Structure = new StaticBatchInfo();
 		string yamlActual = GenerateYaml(new DefaultYamlWalker(), monoBehaviour);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 
 	[Test]
@@ -141,7 +141,7 @@ internal class DefaultYamlWalkerTests
 		MonoBehaviour_5 monoBehaviour = AssetCreator.CreateUnsafe<MonoBehaviour_5>();
 		monoBehaviour.Structure = new StaticBatchInfo();
 		string yamlActual = GenerateYaml(new DefaultYamlWalker(), [(monoBehaviour, 1), (monoBehaviour, 2)]);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 
 	[Test]
@@ -194,7 +194,7 @@ internal class DefaultYamlWalkerTests
 		}
 
 		string yamlActual = GenerateYaml(new DefaultYamlWalker().WithUnityVersion(new UnityVersion(3, 5, 6)), material);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 
 	[Test]
@@ -251,7 +251,7 @@ internal class DefaultYamlWalkerTests
 		}
 
 		string yamlActual = GenerateYaml(new DefaultYamlWalker().WithUnityVersion(new UnityVersion(5, 3, 8)), material);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 
 	[Test]
@@ -306,7 +306,7 @@ internal class DefaultYamlWalkerTests
 		}
 
 		string yamlActual = GenerateYaml(new DefaultYamlWalker().WithUnityVersion(new UnityVersion(5, 4)), material);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 
 	[Test]
@@ -350,6 +350,6 @@ internal class DefaultYamlWalkerTests
 		director.ExposedReferences_C320.References_Editor.AddNew().Key = "ec546beecf692a4419584c0b9cc42a29";
 
 		string yamlActual = GenerateYaml(new DefaultYamlWalker().WithUnityVersion(new UnityVersion(2019)), director);
-		await Assert.That(yamlActual).IsEqualTo(yamlExpected);
+		await Assert.That(yamlActual.ReplaceLineEndings()).IsEqualTo(yamlExpected.ReplaceLineEndings());
 	}
 }
