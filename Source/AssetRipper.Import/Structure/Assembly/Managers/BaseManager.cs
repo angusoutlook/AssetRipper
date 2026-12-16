@@ -249,6 +249,16 @@ public class BaseManager : IAssemblyManager
 
 	protected TypeDefinition? FindType(string assembly, string @namespace, string name)
 	{
+		return FindType(assembly, @namespace, name, new HashSet<string>());
+	}
+
+	private TypeDefinition? FindType(string assembly, string @namespace, string name, HashSet<string> visitedAssemblies)
+	{
+		if (!visitedAssemblies.Add(assembly))
+		{
+			return null;
+		}
+
 		AssemblyDefinition? definition = FindAssembly(assembly);
 		if (definition == null)
 		{
@@ -261,6 +271,38 @@ public class BaseManager : IAssemblyManager
 			if (type != null)
 			{
 				return type;
+			}
+		}
+
+		// Unity's facade assemblies (e.g. UnityEngine.dll) declare forwarded types as
+		// ExportedType rows instead of TypeDefinitions. Follow the forwarder to the
+		// assembly that actually declares the type. See ForwardingAssemblyGenerator
+		// for the equivalent write side.
+		foreach (ModuleDefinition module in definition.Modules)
+		{
+			foreach (ExportedType exportedType in module.ExportedTypes)
+			{
+				if ((exportedType.Namespace ?? "") != @namespace || exportedType.Name != name)
+				{
+					continue;
+				}
+
+				if (exportedType.Implementation is not AssemblyReference targetReference)
+				{
+					continue;
+				}
+
+				string targetAssembly = SpecialFileNames.RemoveAssemblyFileExtension(targetReference.Name?.ToString() ?? "");
+				if (string.IsNullOrEmpty(targetAssembly))
+				{
+					continue;
+				}
+
+				TypeDefinition? forwardedType = FindType(targetAssembly, @namespace, name, visitedAssemblies);
+				if (forwardedType != null)
+				{
+					return forwardedType;
+				}
 			}
 		}
 		return null;

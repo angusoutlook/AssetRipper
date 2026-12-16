@@ -74,3 +74,12 @@ AssetRipper 的 `EngineTypePredicates` 有两个相关列表：
 - 诊断改进：`SerializableStructure.LogMonoBehaviorReadException` 现在输出异常 message，不能再只看 `InvalidDataException` 猜根因。
 - 测试：`PremiumFeatureTests.NestedManagedReferenceTypeIsResolvedBySlashOrPlusName` 覆盖 `Outer/Inner`、`Outer+Inner` 和空 namespace 全名三种形式；全量 417/417 通过。
 - 端到端验证：`universal3dsample` 重导出后 `CinemachineSplineCart` 错误从 6 降为 0，CockpitScene 6 个组件全部带完整字段，包括 `Method: {rid: ...}` 与 references 中的 `SplineAutoDolly/FixedSpeed` / `Speed`。当前 `exports/universal3dsample/1` 已用修复后的源码重新导出，两项修复（动态 TMP 图集占位 + 嵌套 managed 引用）都自动生效。注意重新导出会重新生成 GUID，旧产物里手工补的占位图会被新 GUID 版本替换，不要跨导出复制固定 GUID 文件。
+
+## 引擎 facade 类型转发导致 MonoBehaviour 字段丢失（2026-12-16）
+
+- 适用：导出带 Unity 内置脚本（如 `UnityEngine.Tilemaps.Tile`）的 MonoBehaviour 时，`Import : Could not read MonoBehaviour structure for ... Reason: Script ID is invalid`，整个组件字段丢失，只剩 14 行基础字段。Sephiria（`6000.3.21f1`）140 条、Sephiria Demo（`2022.3.62f1`）95 条，两个版本都复现。
+- 根因（已用 UnityPy 与 monodis 确认）：`unity default resources` 中 pathID 13312 的 MonoScript 身份为 `assembly=UnityEngine, namespace=UnityEngine.Tilemaps, class=Tile`。`UnityEngine.dll` 只是 facade，该类型以 `.class extern forwarder UnityEngine.Tilemaps.Tile → UnityEngine.TilemapModule` 形式转发；`BaseManager.FindType` 原来只在指定程序集里 `module.GetType`，不跟随 `ExportedType`，因此返回 null → `GetScriptID` 返回 default → `IsValid` 判为 invalid → `UnloadedStructure` 丢弃全部字段。类型定义本身在已加载的 `UnityEngine.TilemapModule.dll` 中，材料齐全，不是 GUID 或 DLL 缺失问题。
+- 源码修复：`Source/AssetRipper.Import/Structure/Assembly/Managers/BaseManager.cs` 的 `FindType` 增加转发跟随——指定程序集找不到类型时，遍历该程序集的 `ExportedTypes`，对 `Implementation` 为 `AssemblyReference` 的项递归到目标程序集查找，用 `visitedAssemblies` 防循环。判断依据只有程序集转发记录和类型全名，不含项目名/GUID，重导出生效。写侧对照 `Source/AssetRipper.Processing/Assemblies/ForwardingAssemblyGenerator.cs`。
+- 测试：`Source/AssetRipper.Tests/ForwardedTypeLookupTests.cs` 覆盖 facade 转发命中、缺失类型不误判两种情形；`dotnet build AssetRipper.slnx` 0 错误，`AssetRipper.Tests` 421/421、Assets/SerializationLogic/IO.Files/Numerics 四套测试全通过。
+- 端到端重导验证（2026-12-16 用户执行）：`builds/macos-arm64/AssetRipper_20261216_212910.log` 中 `UnityEngine.Tilemaps.Tile` 的 `Script ID is invalid` 从 140 降为 0（仅剩 1 条空类型名的无关警告，伴随 `Resource file '.dll' hasn't been found` / `Assembly '' hasn't been found`）；141 个 `fileID: 13312` 资产全部从 14 行空壳变为 36 行，含 `m_Sprite`、`m_Color`、`m_Transform`、`m_Flags`、`m_ColliderType` 等完整字段。此项端到端通过。
+- 同批日志中 364 条 `No package source GUID mapping ... falling back to assembly GUID` 是既有现象：修复前的 `AssetRipper_20261215_141326.log` 有 333 条同类警告，文本相同，与本次修复无关，不归因于本项。
