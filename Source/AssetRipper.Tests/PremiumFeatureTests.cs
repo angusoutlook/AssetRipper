@@ -659,13 +659,42 @@ public class PremiumFeatureTests
 	}
 
 	[Test]
-	public async Task Unity63UrpProfileDoesNotInheritUnverifiedShaderValues()
+	public async Task Unity63UrpProfileUsesFixtureVerifiedShaderCapabilitiesOnly()
 	{
 		UnityVersionProfile urp = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.URP);
 
-		await Assert.That(urp.ShaderCapabilities).IsEmpty();
+		// Verified by the Sephiria (6000.3.21f1) export fixture.
+		await Assert.That(urp.ShaderCapabilities).Contains("TMPBitmapRGBA");
+		await Assert.That(urp.ShaderCapabilities).Contains("UGUIStencil");
+		await Assert.That(urp.ShaderCapabilities).Contains("RenderTextureDistortion");
+		await Assert.That(urp.ShaderCapabilities).Contains("MaterialPropertyBlockFog");
+		// All three redirects verified by the Sephiria (6000.3.21f1) fixture:
+		// Sprite-Unlit/Lit fixed black trees and player; Particles/Unlit fixed wrong
+		// particle color (the exported shader used obsolete _Color instead of _BaseColor).
+		// GUIDs are identical to the 2022.3 baseline (URP 14.0.12 -> 17.3.0).
+		await Assert.That(urp.TryGetShaderRedirect("Universal Render Pipeline/2D/Sprite-Unlit-Default", out _)).IsTrue();
+		await Assert.That(urp.TryGetShaderRedirect("Universal Render Pipeline/2D/Sprite-Lit-Default", out _)).IsTrue();
+		await Assert.That(urp.TryGetShaderRedirect("Universal Render Pipeline/Particles/Unlit", out _)).IsTrue();
+		// Not exercised by that fixture: keep unvalidated values disabled (R-00 §5).
 		await Assert.That(urp.KnownPatches).IsEmpty();
-		await Assert.That(urp.TryGetShaderRedirect("Universal Render Pipeline/2D/Sprite-Unlit-Default", out _)).IsFalse();
+	}
+
+	[Test]
+	public async Task Unity63TmpBitmapShaderIsNotDowngradedToTextured()
+	{
+		UnityVersionProfile profile = UnityVersionProfile.Create(new UnityVersion(6000, 3), RenderPipelineKind.URP);
+		ShaderCompatibilityClassifier classifier = new(profile, new MaterialShaderUsageAnalyzer());
+		Dictionary<string, SerializedPropertyType> properties = new(StringComparer.OrdinalIgnoreCase)
+		{
+			["_MainTex"] = SerializedPropertyType.Texture,
+			["_Color"] = SerializedPropertyType.Color,
+		};
+
+		ShaderSemanticKind kind = classifier.Classify(
+			"TextMeshPro/Sol/Bitmap", properties,
+			new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), MaterialShaderUsage.TextMeshPro);
+
+		await Assert.That(kind).IsEqualTo(ShaderSemanticKind.TMPBitmap);
 	}
 
 	[Test]

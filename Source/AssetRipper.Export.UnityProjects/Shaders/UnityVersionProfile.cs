@@ -60,10 +60,28 @@ public sealed class UnityVersionProfile
 	};
 
 	/// <summary>
+	/// Shader capabilities verified for Unity 6.3 URP against the Sephiria fixture
+	/// (6000.3.21f1, URP 17.3, Mono). Each capability was confirmed by comparing
+	/// exported shader behavior with the working 2022.3 export: TMPBitmapRGBA
+	/// (channel-packed font atlas), UGUIStencil (ColorMask/stencil on UI + TMP passes),
+	/// RenderTextureDistortion (fullscreen glitch/distortion pass sampling), and
+	/// MaterialPropertyBlockFog (fullscreen fog overlay consuming _Alpha/_FogSize/
+	/// _CameraPos/_FogSpeed instead of a white fallback texture).
+	/// Capabilities not exercised by that fixture are deliberately omitted.
+	/// </summary>
+	private static readonly string[] Unity63ShaderCapabilities =
+	[
+		"TMPBitmapRGBA",
+		"UGUIStencil",
+		"RenderTextureDistortion",
+		"MaterialPropertyBlockFog",
+	];
+
+	/// <summary>
 	/// Unity 6.3 URP package set verified against the 6000.3.25f1 URP sample project.
-	/// Only the package identity and versions are verified here; shader capabilities,
-	/// known patches, and shader redirects remain empty because the 2022.3 values
-	/// have not been validated for Unity 6.3.
+	/// Shader redirects are shared with the 2022.3 baseline because the three shader
+	/// GUIDs are identical in URP 14.0.12 and 17.3.0, verified by the Sephiria fixture.
+	/// Known patches remain empty: the 2022.3 values have not been validated for Unity 6.3.
 	/// </summary>
 	private static readonly Dictionary<string, string> Unity63UrpPackageSet = new(StringComparer.OrdinalIgnoreCase)
 	{
@@ -145,8 +163,9 @@ public sealed class UnityVersionProfile
 				version,
 				renderPipeline,
 				Unity63UrpPackageSet,
+				Unity63ShaderCapabilities,
 				Array.Empty<string>(),
-				Array.Empty<string>());
+				BaselinePackageShaderRedirects);
 		}
 
 		return new UnityVersionProfile(
